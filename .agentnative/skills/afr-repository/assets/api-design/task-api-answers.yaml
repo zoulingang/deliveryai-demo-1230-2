@@ -1,0 +1,16 @@
+# 虚构教学场景。字段表可引用目标仓库的契约正本；这里仅附请求 Schema。
+# new-doc design --topic api --topic async --answers <本文件>
+answers:
+  goal: 为已登录用户提供后台文本处理任务；范围仅创建和查询，不支持列表、修改、取消或外部副作用。
+  approach: CreateJob 校验请求并持久化任务和幂等记录后返回；后台处理器计算结果，GetJob 查询状态。教学设计尚无服务端实现。
+  interfaces: 使用 POST + Action 风格，逻辑操作名为 CreateJob、GetJob；部署时须由项目 Owner 指定版本化网关约定和响应契约。
+  risks: 创建响应可能丢失，客户端以相同 ClientToken 重试；去重记录与任务必须原子持久化。当前仅可验证请求结构。
+  verification: 附带请求 Schema 正反例；幂等、并发、权限、任务终态和网关兼容性需要项目实现后补测试，不声明这些行为已验证。
+  api_resources: Job 属于单个租户，JobId 全局唯一；Queued 可以转为 Running 或 Failed，Running 可以转为 Succeeded 或 Failed；终态不可更改，GetJob 只读。
+  api_operations: CreateJob 的 ClientToken 和 Input 均为必填非空字符串，最大长度分别为 64 和 1024，未知字段拒绝；附带 create-job.schema.json 是请求字段正本示例。成功响应返回 JobId 与 State。GetJob 请求 JobId，返回 State，成功终态带 Result，失败终态带 Error；响应和网关公共字段契约未提供，接入时必须补齐。
+  api_failures: 非法参数为 400 InvalidParameter，未授权为 403 AccessDenied，未知或非本租户任务统一为 404 NotFound.Job。同租户、操作和 ClientToken 在 24 小时内重复相同请求返回同一 JobId，不同 Input 返回 409 Conflict.ClientToken；并发首次写入以唯一约束串行决定，响应丢失可安全重试；超出窗口不保证去重。
+  api_updates: 本场景没有更新操作；null、空 Input 与未知字段均非法，数组不适用。终态写入采用状态条件更新，只有当前 Running 可完成；终态重复提交不改结果。无配置版本固定需求，查询始终执行当前授权策略。
+  api_access: 由网关用户身份解析租户，禁止客户端指定租户；创建限于本租户，查询验证资源归属。示例不发行 worker 或 session 凭证，无独立数据面；日志仅记操作名、结果码和请求 ID，不记 Input 或认证信息。
+  api_evolution: 本范围不提供列表，因此分页不适用。新增请求字段须与拒绝未知字段的旧服务协调，新增状态枚举须检查 SDK 的穷举解析；以已交付契约为基线评审，回滚前确认旧客户端与新存储数据可兼容。教学示例暂无交付基线。
+  api_contract: 请求字段参考同目录 create-job.schema.json；check_contract.py 只验证 5 个请求结构正反例。接入时将实际仓库相对路径写入 references，关联真实 Requirement AC 并补响应、网关和实现测试；没有这些输入不能宣布设计和实现验证完成。
+  async: CreateJob 成功表示受理，客户端用 GetJob 查询终态；示例约定排队或运行超过 10 分钟转 Failed，超时与完成通过同一状态条件更新决定先到者。没有取消操作、租约或重调度；任务无外部副作用，未来增加时须重新评审。

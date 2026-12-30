@@ -1,0 +1,85 @@
+# 仅列出允许 AI 审查的细则。未列出的细则沿用基础清单判定。
+# ci 取托管平台实际采纳的配置。entry 包括配置、代码及可执行文件。
+schema_version: 1
+checklist_id: repository-base
+path_patterns:
+  doc: ['*.md', '*.mdx', '*.rst', '*.txt', '*.adoc', README, '*/README']
+  readme: [README, README.md, README.rst, README.txt]
+  review: [REVIEW.md, CONTRIBUTING.md, docs/*.md, .github/*.md]
+  config: ['*.yaml', '*.yml', '*.json', '*.toml', '*.ini', '*.xml', '*.conf', '*.cfg', '*.gradle*',
+           '*.properties', '*.rc', '*rc.*', '*Makefile*', '*Taskfile*', '*Dockerfile*',
+           '*Jenkinsfile*', '*.gitignore', '*.gitattributes']
+  code: ['*.py', '*.go', '*.java', '*.js', '*.ts', '*.mjs', '*.cjs', '*.tsx', '*.jsx', '*.rs',
+         '*.rb', '*.c', '*.h', '*.cpp', '*.cs', '*.php', '*.scala', '*.kt', '*.swift', '*.sql',
+         '*.sh', '*.bash', '*.ps1', '*.lua', '*.ex', '*.vue', '*.dart', '*.kts']
+  lock: ['*lock.yaml', '*lock.yml', '*lock.json', '*.lock', '*lockfile', '*go.sum', '*go.mod',
+         '*requirements*.txt', '*shrinkwrap.json', '*lockb']
+  contract: ['*.proto', '*.thrift', '*.graphql', '*.gql', '*openapi*.yaml', '*openapi*.yml',
+             '*openapi*.json', '*swagger*.yaml', '*swagger*.yml', '*swagger*.json', '*.avdl',
+             '*.avsc', '*.wsdl', '*.idl']
+criteria:
+  L2-BASE-CONTEXT-002-C3:
+    strategy: hybrid
+    requires: [readme]
+    guidance: 从 README 正文或直接引用的材料中找出至少一个准备、构建、运行或测试入口，允许项目自己的命令，不要求重复克隆说明。
+  L2-BASE-CONTEXT-002-C4:
+    strategy: hybrid
+    requires: [readme, entry]
+    guidance: 由 README 给出的命令追溯到项目声明、目标或脚本，核对工作目录、参数和用途。单独出现的虚构命令不足。
+  L2-CODE-ENV-001-C1:
+    strategy: hybrid
+    requires: [doc, entry]
+    guidance: 从开发说明定位初始化命令并与仓库内真实实现核对，区分首次环境准备、普通启动及只打印帮助的命令。
+  L2-CODE-ENV-001-C3:
+    strategy: hybrid
+    requires: [doc, entry]
+    guidance: 沿文档与工程命令检查目标和参数能否进入 Lint 检查，允许统一验证脚本按参数分派，排除仅格式化的命令。
+  L2-CODE-ENV-001-C4:
+    strategy: hybrid
+    requires: [doc, entry]
+    guidance: 对照文档、目标和脚本参数定位真实测试路径，区分执行单测与列出用例。实际执行成功属于另一个问题。
+  L2-CODE-ENV-001-C5:
+    strategy: hybrid
+    requires: [doc, entry]
+    guidance: 说明统一验证命令为何能覆盖项目规定的验证步骤，核对其默认参数与调用范围，排除仅展示帮助的包装命令。
+  L2-CODE-ENV-002-C2:
+    strategy: hybrid
+    requires: [doc, entry]
+    guidance: 对照文档和实现说明单条命令如何准备环境及安装依赖，允许生态等价方案。只安装全局工具或只启动服务不足。
+  L2-CODE-STATIC-001-C1:
+    strategy: hybrid
+    requires: [entry]
+    guidance: 从流水线、仓库命令或 Hook 定位格式化检查工具入口。仅安装依赖不足，静态识别不证明完整覆盖。
+  L2-CODE-STATIC-001-C4:
+    strategy: hybrid
+    requires: [entry]
+    guidance: 定位编译器或类型检查工具的检查入口，区分类型检查与仅转译，无需证明完整覆盖。
+  L2-TEST-EFFECT-003-C2:
+    strategy: hybrid
+    requires: [ci]
+    guidance: 从生效流水线沿实际调用追到本项目单元测试，按细则功能口径认可等价技术栈，保留 C1 的 Go 限定，排除只列用例。
+  L2-TEST-EFFECT-003-C3:
+    strategy: hybrid
+    requires: [ci]
+    guidance: 核对同一条单测链的结果输出、结构化断言或退出码传递。仅有产物上传或覆盖率字样不足，不能宣称本次测试成功。
+  L3-REQ-ACCEPTANCE-001-C1:
+    strategy: ai
+    guidance: 查找 Spec 模板，或说明目标、验收和编写要求的方案指南。允许按任务复杂度和风险复用已有材料，不要求每次新建 Spec 或增加审批。
+  L3-CODE-STATIC-001-C1:
+    strategy: hybrid
+    requires: [entry]
+    guidance: 依据仓库语言核对类型检查器、编译选项或接口契约检查任务，确认覆盖实际项目。单有类型定义或生成命令不足。
+  L4-CODE-STATIC-001-C1:
+    strategy: hybrid
+    requires: [config]
+    guidance: 沿构建或流水线配置核对实际调用的检查器及其启用规则，确认能识别未使用代码，排除仅安装工具的情况。
+  L3-CODE-MERGE-001-C1:
+    strategy: hybrid
+    requires: [review]
+    guidance: 从仓库评审规范、贡献指南或协作说明中查找实际的代码评审要求或复核方式，允许复用已有文档，不强制独立 REVIEW.md。
+  L3-OPS-OBS-003-C1:
+    strategy: ai
+    guidance: 从配置、操作入口或使用指南中任选有效证据，确认开发者能定位本项目如何采集或分析性能数据，排除仅提及工具名称。
+  L3-OPS-INCIDENT-001-C1:
+    strategy: ai
+    guidance: 从文档正文核实是否有实际的运维操作或线上故障处理说明。可复用设计文档，仅有分类定义或标题不足。

@@ -1,0 +1,34 @@
+# 复制到待检测仓库根目录的 .agentnative/config/repository-base.yaml。
+# 按实际情况调整 description；不需要补充时可将 checks 改为 []。
+# 对应完整成熟度检测的 repository-maturity.yaml 不参与基础检测。
+schema_version: 1
+profile_id: my-repository
+selection:
+  strategy: inherit
+checks:
+  - id: L2-BASE-CONTEXT-001
+    description: 仓库上下文入口为根目录 AGENTS.md。
+    criteria:
+      - id: C2
+        skip: false
+
+  - id: L2-CODE-ENV-001
+    # 改为本仓库真实的文档位置和命令入口；该说明本身不证明命令可执行。
+    description: 初始化、构建、Lint、测试和验证入口见 README 的开发命令章节。
+
+# 以下两种跳过示例按需选择，合并到上面的 checks 列表，不要重复 CheckId。
+# skip 必须有实际排除依据；不能用于掩盖不符合要求或证据缺失。
+#
+# 示例一：跳过整项（该项所有细则均不执行）。
+#  - id: L2-BASE-CONTEXT-002
+#    description: 填写本仓库跳过该项的具体原因及适用边界。
+#    skip: true
+#
+# 示例二：只跳过该项的 C2；其余细则仍继承并检测。
+#  - id: L2-BASE-CONTEXT-002
+#    description: 填写只排除 C2 的具体原因及适用边界。
+#    criteria:
+#      - id: C2
+#        skip: true
+#
+# 按上游 RepoKit 的 profile 解析与评分规则核对实际结果。

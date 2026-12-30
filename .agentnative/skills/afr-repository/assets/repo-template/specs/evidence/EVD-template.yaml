@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "EVD-YYYYMMDD-001",
+  "requirement": "REQ-DOMAIN-001",
+  "acceptance": ["REQ-DOMAIN-001#AC-01"],
+  "spec_revision": "sha256:[待确认]",
+  "subject_revision": "[待确认]",
+  "method": "test",
+  "environment": "ci",
+  "result": "passed",
+  "artifact": {"uri": "[待确认]", "digest": "sha256:[待确认]"},
+  "created_at": "[待确认]",
+  "scope": {"modules": ["[待确认]"], "environments": ["ci"]},
+  "limitations": []
+}

@@ -1,0 +1,10 @@
+interface:
+  display_name: "AFR 仓库检测与治理"
+  short_description: "使用包内基础清单与业务配置逐细则取证，维护 AFR.md"
+  default_prompt: >-
+    按所选 Skill 的 SKILL.md 选择 RepoKit 流程。基础检测用 scan --base，完整成熟度检测用 scan --maturity，
+    日常研发协作用 work。基础检测报告发布前运行 check-scan，保留原始证据和评分；
+    更新已有 AgentNative AFR.md 时保留人工补充和纠正。
+    若当前任务是 AgentNative 平台 Scan，读取本轮 afr-scan-input.json 附件，按冻结契约生成结果，
+    用 validate_platform_report.py 预检最终文件，按报错修正并复验通过后再用 deliveryai afr submit 提交，
+    分别报告接纳回执和报告分支推送情况。

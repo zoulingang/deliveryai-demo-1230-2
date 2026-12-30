@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/document.schema.json",
+  "title": "Managed document metadata",
+  "type": "object",
+  "required": [
+    "doc_type",
+    "title",
+    "owner",
+    "status",
+    "source"
+  ],
+  "properties": {
+    "doc_type": {
+      "enum": [
+        "design",
+        "runbook",
+        "guide",
+        "troubleshooting"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "deprecated"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "enum": [
+        "design",
+        "runbook",
+        "guide",
+        "troubleshooting"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "related_repos": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "migration",
+          "permissions",
+          "api",
+          "async",
+          "credentials",
+          "streaming",
+          "retrospective"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {},
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "topics"
+        ],
+        "properties": {
+          "topics": {
+            "contains": {
+              "enum": [
+                "api",
+                "async",
+                "credentials",
+                "streaming"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "doc_type": {
+            "const": "design"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "topics"
+        ],
+        "properties": {
+          "topics": {
+            "contains": {
+              "const": "retrospective"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "doc_type": {
+            "const": "troubleshooting"
+          }
+        }
+      }
+    }
+  ]
+}

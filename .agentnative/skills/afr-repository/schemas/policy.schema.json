@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/policy.schema.json",
+  "title": "Policy",
+  "type": "object",
+  "required": ["schema_version", "id", "title", "owner", "status", "level", "severity", "scope", "rule", "enforcement"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^POL-[A-Z0-9][A-Z0-9-]*$"},
+    "title": {"type": "string", "minLength": 1},
+    "owner": {"type": "string", "minLength": 1},
+    "status": {"enum": ["draft", "accepted", "deprecated"]},
+    "level": {"enum": ["MUST", "SHOULD", "MAY"]},
+    "severity": {"type": "string", "minLength": 1},
+    "scope": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "rule": {"type": "string", "minLength": 1},
+    "rationale": {"type": "string"},
+    "enforcement": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {"enum": ["automated", "manual_review", "advisory"]},
+        "command": {"type": "array", "items": {"type": "string"}},
+        "reviewer": {"type": "string"},
+        "criteria": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/scan-branch-config.schema.json",
+  "type": "object",
+  "required": ["branch"],
+  "properties": {
+    "branch": {
+      "type": "string",
+      "minLength": 1,
+      "description": "同一仓库的分支短名；运行时还须通过 Git 分支名校验。"
+    }
+  },
+  "additionalProperties": false
+}

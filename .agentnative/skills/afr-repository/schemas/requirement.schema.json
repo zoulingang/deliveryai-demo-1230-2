@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/requirement.schema.json",
+  "title": "Requirement",
+  "type": "object",
+  "required": ["schema_version", "id", "title", "owner", "status", "behavior", "acceptance", "non_goals"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^REQ-[A-Z0-9][A-Z0-9-]*$"},
+    "title": {"type": "string", "minLength": 1},
+    "owner": {"type": "string", "minLength": 1},
+    "status": {"enum": ["draft", "accepted", "deprecated"]},
+    "behavior": {"type": "string", "minLength": 1},
+    "acceptance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "description"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^AC-[A-Z0-9][A-Z0-9-]*$"},
+          "description": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    },
+    "non_goals": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "constraints": {"type": "array", "items": {"type": "string"}},
+    "policies": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

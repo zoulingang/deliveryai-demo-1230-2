@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/open-items.schema.json",
+  "title": "Open Items Ledger",
+  "description": "人维护的工程遗留台账。工具负责播种、校验和汇总，不负责替人判断遗留事项。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "owner",
+          "status",
+          "severity",
+          "due_date",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^OPI-[A-Z0-9][A-Z0-9-]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "open",
+              "in_progress",
+              "resolved",
+              "wont_fix"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "due_date": {
+            "type": "string",
+            "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}|\\[待确认\\])$"
+          },
+          "source": {
+            "enum": [
+              "known_gap",
+              "evidence_limitation",
+              "owner_unresolved",
+              "scan",
+              "manual"
+            ]
+          },
+          "source_ref": {
+            "type": "string",
+            "description": "权威描述所在的对象 ID 或路径；台账不取代它"
+          },
+          "related": {
+            "type": "object",
+            "properties": {
+              "requirements": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^REQ-"
+                }
+              },
+              "deliveries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^DLV-"
+                }
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^EVD-"
+                }
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^CHK-"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "issue": {
+            "type": "string",
+            "description": "外部工单链接，可选"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "status 为 resolved 或 wont_fix 时必填"
+          },
+          "approved_by": {
+            "type": "string",
+            "description": "wont_fix 必须由具备权限的 Human 批准"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

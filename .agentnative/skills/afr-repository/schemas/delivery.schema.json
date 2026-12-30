@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/delivery.schema.json",
+  "title": "Delivery",
+  "type": "object",
+  "required": ["schema_version", "id", "requirement", "owner", "current", "change", "implementation", "verification", "release", "known_gaps"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^DLV-[A-Z0-9][A-Z0-9-]*$"},
+    "requirement": {"type": "string", "pattern": "^REQ-[A-Z0-9][A-Z0-9-]*$"},
+    "owner": {"type": "string", "minLength": 1},
+    "current": {"type": "boolean"},
+    "change": {
+      "type": "object",
+      "required": ["reference", "scope", "non_goals"],
+      "properties": {
+        "reference": {"type": "string", "minLength": 1},
+        "scope": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "non_goals": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "implementation": {
+      "type": "object",
+      "required": ["status", "revision", "references"],
+      "properties": {
+        "status": {"enum": ["not_started", "in_progress", "implemented", "blocked", "unknown"]},
+        "revision": {"type": "string"},
+        "references": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "verification": {
+      "type": "object",
+      "required": ["evidence", "not_applicable", "reason"],
+      "properties": {
+        "evidence": {"type": "array", "items": {"type": "string", "pattern": "^EVD-"}},
+        "not_applicable": {"type": "boolean"},
+        "reason": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "release": {
+      "type": "object",
+      "required": ["status", "environments", "reason"],
+      "properties": {
+        "status": {"enum": ["not_released", "partial", "released", "failed", "rolled_back", "unknown", "not_applicable"]},
+        "environments": {"type": "array"},
+        "reason": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "known_gaps": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

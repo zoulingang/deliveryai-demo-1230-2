@@ -1,0 +1,19 @@
+version: 1
+
+# Codebase 内置流水线模板的可观测能力。只记录 repo-kit 能据此判断的
+# 事实，不代替 Codebase 对模板的实际执行。
+templates:
+  # Go 模板的「单元测试分析（新版）」和「超时时间」。默认上限仅作说明。
+  go:
+    timing:
+      default_timeout_minutes: 120
+      max_timeout_minutes: 360
+      duration_when: {test_execution_version: v2}
+    # 同一文档「自定义触发条件 trigger」：不写 trigger 时，默认由 MR 变更和手动触发。
+    default_triggers: [change, manual]
+    # v2 接管 commands 中的 go test（含 Makefile 封装），采集每个用例的结果。
+    # enable_codecov: false 时不执行；ginkgo 不支持采集用例。
+    test_result_when: {test_execution_version: v2}
+  iaasns-multi-go:
+    unit_test: true
+    test_result: true

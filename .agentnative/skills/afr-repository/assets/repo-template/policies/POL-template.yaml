@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "POL-DOMAIN-001",
+  "title": "[待确认]",
+  "owner": "[待确认]",
+  "status": "draft",
+  "level": "MUST",
+  "severity": "P0",
+  "scope": ["[待确认]"],
+  "rule": "[待确认]",
+  "rationale": "[待确认]",
+  "enforcement": {"type": "manual_review", "reviewer": "[待确认]", "criteria": ["[待确认]"]}
+}

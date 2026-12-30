@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/schemas/startup-report.schema.json",
+  "title": "Startup Report",
+  "description": "启动排查报告：从 README 及链接资料还原的启动路径、依赖服务提供方式，以及可选的临时 clone 排演结果。",
+  "type": "object",
+  "required": ["schema_version", "kit_version", "kind", "repo", "status", "budget_seconds", "first_feedback",
+               "sources", "steps", "dependencies", "rehearsal", "next_steps", "limitations"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kit_version": {"type": "string"},
+    "kind": {"const": "startup-report"},
+    "repo": {"type": "string"},
+    "revision": {"type": ["string", "null"]},
+    "status": {"enum": ["discoverable", "gaps"]},
+    "budget_seconds": {"type": "integer", "minimum": 1},
+    "first_feedback": {
+      "type": "object",
+      "required": ["name", "argv"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "argv": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "sources": {"type": "array", "items": {"type": "string"}},
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "state", "expected", "found_in", "reason"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "label": {"type": "string"},
+          "state": {"enum": ["satisfied", "missing"]},
+          "expected": {"type": "string"},
+          "found_in": {"type": "array", "items": {"type": "string"}},
+          "reason": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "required": ["needs", "providers", "problems", "declared"],
+      "properties": {
+        "needs": {"type": "array", "items": {"type": "string"}},
+        "providers": {"type": "array", "items": {"type": "string"}},
+        "problems": {"type": "array", "items": {"type": "string"}},
+        "declared": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "rehearsal": {
+      "type": "object",
+      "required": ["state"],
+      "properties": {
+        "state": {"enum": ["not_run", "passed", "over_budget", "failed", "blocked"]},
+        "reason": {"type": "string"},
+        "total_seconds": {"type": "number", "minimum": 0},
+        "budget_seconds": {"type": "integer", "minimum": 1},
+        "workspace": {"type": ["string", "null"]},
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "argv", "status", "duration_seconds"],
+            "properties": {
+              "id": {"type": "string"},
+              "argv": {"type": "array", "items": {"type": "string"}},
+              "status": {"enum": ["passed", "failed"]},
+              "exit_code": {"type": ["integer", "null"]},
+              "duration_seconds": {"type": "number", "minimum": 0},
+              "output_tail": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "limitations": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "next_steps": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

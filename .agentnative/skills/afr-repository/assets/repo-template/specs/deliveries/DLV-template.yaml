@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "DLV-DOMAIN-001",
+  "requirement": "REQ-DOMAIN-001",
+  "owner": "[待确认]",
+  "current": true,
+  "change": {"reference": "PR:123", "scope": ["[待确认]"], "non_goals": ["[待确认]"]},
+  "implementation": {"status": "not_started", "revision": "unknown", "references": []},
+  "verification": {"evidence": [], "not_applicable": false, "reason": ""},
+  "release": {"status": "unknown", "environments": [], "reason": "发布系统尚未接入"},
+  "known_gaps": []
+}

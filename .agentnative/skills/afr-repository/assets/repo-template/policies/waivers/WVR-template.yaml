@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "WVR-DOMAIN-001",
+  "policy": "POL-DOMAIN-001",
+  "scope": ["[待确认]"],
+  "reason": "[待确认]",
+  "impact": "[待确认]",
+  "approved_by": "[待确认，不能是 Agent]",
+  "compensating_controls": ["[待确认]"],
+  "expires_at": "2099-01-01",
+  "follow_up": "[待确认]"
+}

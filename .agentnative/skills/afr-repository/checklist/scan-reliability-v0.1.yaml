@@ -1,0 +1,53 @@
+schema_version: 1
+checklist_id: scan-reliability
+version: '0.1'
+candidate_evidence:
+  bounds:
+    files: 64
+    file_bytes: 262144
+    tree_bytes: 8388608
+    hops: 3
+    candidates: 256
+  operations:
+    bootstrap: [[mod, download], [mod, tidy]]
+    build: [[build]]
+    lint: [[vet], [fmt]]
+    test: [[test]]
+  mappings:
+    - parent: L2-CODE-ENV-001
+      criteria:
+        C1: [bootstrap]
+        C2: [build]
+        C3: [lint]
+        C4: [test]
+        C5: [verify]
+  conflict_statuses: [failed, todo, unknown, skipped, not_applicable]
+# 独立的结果检查规则，不参与基础检测评分或成熟度授级。
+rules:
+  - id: REL-INPUT-001
+    detector: structure
+    title: 快照结构、状态与父子关系有效
+  - id: REL-SOURCE-001
+    detector: provenance
+    title: 业务版本、工具版本及输入摘要可追溯
+  - id: REL-COVERAGE-001
+    detector: coverage
+    title: 对应清单中的父项和细则无遗漏、重复或多出
+  - id: REL-EXECUTION-001
+    detector: uncertainty
+    title: 执行异常和未知读取范围单独披露
+  - id: REL-EVIDENCE-001
+    detector: evidence
+    title: 通过项有来源，必过失败项需定向复核
+  - id: REL-CANDIDATE-001
+    detector: candidates
+    title: 指定业务版本的独立候选入口与结果自动对账
+  - id: REL-SCORE-001
+    detector: scoring
+    title: 评分、等级和阻塞与快照细则一致
+  - id: REL-DIFF-001
+    detector: comparison
+    title: 同版本快照的细则及分母变化需解释
+  - id: REL-REPORT-001
+    detector: presentation
+    title: 可选 Markdown 正文与原生渲染结果一致

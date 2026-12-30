@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/document-report.schema.json",
+  "title": "Document evaluation report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "checked",
+    "documents",
+    "issues",
+    "coverage",
+    "semantic_review",
+    "unchecked",
+    "next_steps",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "docs-check"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed",
+        "incomplete",
+        "not_checked"
+      ]
+    },
+    "checked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "revision",
+          "structure",
+          "completeness",
+          "consistency",
+          "semantic"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "structure": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          },
+          "completeness": {
+            "enum": [
+              "complete",
+              "incomplete"
+            ]
+          },
+          "consistency": {
+            "enum": [
+              "no_findings",
+              "conflict"
+            ]
+          },
+          "semantic": {
+            "enum": [
+              "not_run",
+              "passed",
+              "failed",
+              "unknown",
+              "stale"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check_id",
+          "layer",
+          "severity",
+          "path",
+          "line",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "structure",
+              "completeness",
+              "consistency",
+              "semantic"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "coverage": {
+      "type": "object"
+    },
+    "semantic_review": {
+      "type": "object"
+    },
+    "unchecked": {
+      "type": "array"
+    },
+    "next_steps": {
+      "type": "array"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unmanaged_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "review_packet": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

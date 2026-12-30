@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/evidence.schema.json",
+  "title": "Evidence",
+  "$comment": "属性上的 x-afr-immutable: true 是只读注解，不影响校验结果：标记 record-evidence 记录后不得改写的字段，verify 对照首次添加该文件的提交检查。见 schemas/README.md。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "requirement",
+    "acceptance",
+    "spec_revision",
+    "subject_revision",
+    "method",
+    "environment",
+    "result",
+    "artifact",
+    "created_at",
+    "scope",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "x-afr-immutable": true,
+      "type": "string",
+      "pattern": "^EVD-[A-Z0-9][A-Z0-9-]*$"
+    },
+    "requirement": {
+      "x-afr-immutable": true,
+      "type": "string",
+      "pattern": "^REQ-"
+    },
+    "acceptance": {
+      "x-afr-immutable": true,
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^REQ-.+#AC-"
+      }
+    },
+    "spec_revision": {
+      "x-afr-immutable": true,
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "subject_revision": {
+      "x-afr-immutable": true,
+      "type": "string",
+      "minLength": 1
+    },
+    "method": {
+      "x-afr-immutable": true,
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "x-afr-immutable": true,
+      "type": "string",
+      "minLength": 1
+    },
+    "result": {
+      "x-afr-immutable": true,
+      "enum": [
+        "passed",
+        "failed"
+      ]
+    },
+    "failure_reason": {
+      "x-afr-immutable": true,
+      "description": "可选；仅 result=failed 时出现。区分真实失败（command-failed）与未得出结论（timeout、not-executable、toolchain-version-mismatch、inputs-changed）。缺省表示旧数据或未区分。",
+      "enum": [
+        "command-failed",
+        "timeout",
+        "not-executable",
+        "toolchain-version-mismatch",
+        "inputs-changed"
+      ]
+    },
+    "artifact": {
+      "x-afr-immutable": true,
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "uri"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "created_at": {
+      "x-afr-immutable": true,
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "x-afr-immutable": true,
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "input_revisions": {
+      "x-afr-immutable": true,
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    },
+    "inputs_stable": {
+      "x-afr-immutable": true,
+      "type": "boolean"
+    },
+    "supersedes": {
+      "x-afr-immutable": true,
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^EVD-"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "passed"
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failure_reason"
+          ]
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

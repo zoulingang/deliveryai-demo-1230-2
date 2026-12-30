@@ -1,0 +1,780 @@
+# fix/init 内部维护规则与生成配置。
+# 本文件不属于仓库成熟度 Checklist，不参与 L2 扫描或评分。
+schema_version: 1
+levels:
+- id: L0
+  title: 可导航
+  mode: fast
+  summary: Agent 能找到入口、标准命令和操作边界，不需要人解释就能开始干活。
+- id: L1
+  title: 可验证
+  mode: standard
+  summary: Agent 能自助跑通验证、读懂结果，并知道改了什么要验什么。
+- id: L2
+  title: 可追溯
+  mode: deep
+  summary: 变更能绑定到 Requirement、Evidence 和发布状态，结论有版本化证据。
+rules:
+- id: CHK-ENTRY-001
+  title: 仓库有 README 人类入口
+  level: L0
+  category: entrypoint
+  severity: error
+  fix: create
+  rationale: 没有 README 时 Agent 无法判断项目目标和最短使用路径，只能猜。
+  standard_ref: P-08
+- id: CHK-ENTRY-002
+  title: 仓库有 AGENTS.md 短入口
+  level: L0
+  category: entrypoint
+  severity: error
+  fix: create
+  rationale: Agent 需要一个固定位置获取导航、命令和边界，而不是通读全部文档。
+  standard_ref: P-08
+- id: CHK-ENTRY-003
+  title: AGENTS.md 完整声明已绑定的标准命令
+  level: L0
+  category: entrypoint
+  severity: error
+  fix: append
+  rationale: 逐项覆盖全部已绑定命令；代码块或行内代码按 shell token 比对，报告缺项与来源。
+  standard_ref: P-08
+- id: CHK-ENTRY-004
+  title: AGENTS.md 声明操作边界
+  level: L0
+  category: entrypoint
+  severity: error
+  fix: append
+  rationale: 不写明哪些动作禁止，Agent 会用默认假设去提交、推送或改远程。
+  standard_ref: P-09
+- id: CHK-NAV-001
+  title: 存在仓库入口清单 Manifest
+  level: L0
+  category: navigation
+  severity: error
+  fix: create
+  rationale: Manifest 是对象入口、模块、Owner 和命令的机器可读事实源。
+  standard_ref: P-10
+- id: CHK-NAV-003
+  title: 工程目录结构与目录树说明齐备
+  level: L0
+  category: navigation
+  severity: error
+  fix: create
+  rationale: Agent 和新人需要一眼看懂每个目录放什么、ID 怎么取、什么不该放进来。
+  standard_ref: R-08
+- id: CHK-NAV-004
+  title: 接入待办存在且未过期，AGENTS.md 只指向状态不复制状态
+  level: L0
+  category: navigation
+  severity: warning
+  fix: create
+  rationale: 没有持久化待办时，未完成项跑完命令就消失；过期快照会让 Agent 把未完成当成完成。AGENTS.md 每次会话被自动加载，写进去的 revision 和指纹每次 fix 都会重写，并行分支必然冲突且提交即过期，所以只放指向待办和扫描命令的稳定段落。
+  standard_ref: R-03
+- id: CHK-CMD-001
+  title: verify 命令已绑定到真实可执行入口
+  level: L0
+  category: commands
+  severity: error
+  fix: patch
+  rationale: verify 是交付门槛；argv 为空意味着没有任何自动门禁。
+  standard_ref: P-06
+- id: CHK-CMD-002
+  title: test 命令已绑定
+  level: L0
+  category: commands
+  severity: error
+  fix: patch
+  rationale: Agent 改完代码要能自助验证，而不是把验证责任推回给人。
+  standard_ref: P-06
+- id: CHK-OWNER-001
+  title: 仓库 Owner 可解析
+  level: L0
+  category: ownership
+  severity: error
+  fix: manual
+  rationale: 仓库 Owner 决定跨模块治理与升级；任意 CODEOWNERS Reviewer 不能替代仓库责任人。
+  standard_ref: P-09
+- id: CHK-OWNER-003
+  title: monorepo 每个模块目录都有有效 OWNER
+  level: L0
+  category: ownership
+  severity: error
+  fix: manual
+  rationale: monorepo 的责任边界落在模块目录；根 Reviewer 或其他模块 OWNER 不能掩盖缺失的局部 OWNER。
+  standard_ref: P-09
+- id: CHK-CMD-003
+  title: lint 命令已绑定
+  level: L1
+  category: commands
+  severity: warning
+  fix: patch
+  rationale: 缺少静态检查时，风格和低级错误会全部堆到人工评审。
+  standard_ref: P-06
+- id: CHK-CMD-004
+  title: bootstrap 命令已绑定
+  level: L1
+  category: commands
+  severity: warning
+  fix: patch
+  rationale: Agent 在干净环境里要能自助装好依赖，否则每次都卡在第一步。
+  standard_ref: P-06
+- id: CHK-CMD-005
+  title: 声明的命令可执行文件能被解析
+  level: L1
+  category: commands
+  severity: error
+  fix: manual
+  rationale: argv[0] 不在 PATH 也不在仓库内时，命令声明是假的。
+  standard_ref: P-06
+- id: CHK-ENTRY-011
+  title: README 包含可解析的仓库结构说明
+  level: L1
+  category: entrypoint
+  severity: warning
+  fix: manual
+  rationale: README 是仓库的人类入口；明确的结构章节和多个真实目录路径能让读者快速建立代码地图，不应以工程控制面目录是否存在代替判断。
+  standard_ref: P-08
+- id: CHK-RUN-001
+  title: verify 命令实际可运行
+  level: L1
+  category: commands
+  severity: error
+  fix: manual
+  rationale: standard 模式报告未执行，deep 模式真实执行；只声明不验证等于没有门禁。
+  standard_ref: P-06
+- id: CHK-ENV-001
+  title: 存在依赖锁文件
+  level: L1
+  category: environment
+  severity: warning
+  fix: manual
+  rationale: 没有锁文件时同一条命令在不同机器结果不同，验证结论不可复现。
+  standard_ref: P-07
+- id: CHK-ENV-002
+  title: 工具链版本已钉死
+  level: L1
+  category: environment
+  severity: warning
+  fix: manual
+  rationale: 语言运行时版本漂移会让 Agent 的验证结果与 CI 不一致。
+  standard_ref: P-07
+- id: CHK-NAV-002
+  title: Manifest 声明模块职责与边界
+  level: L1
+  category: navigation
+  severity: error
+  fix: patch
+  rationale: 支持局部理解和局部验证，避免每次改动都要全量读全仓。
+  standard_ref: P-10
+- id: CHK-FEEDBACK-001
+  title: 声明路径到检查的映射
+  level: L1
+  category: feedback
+  severity: warning
+  fix: patch
+  rationale: 有 change_scopes 才能做定向验证，而不是每次都跑全量。
+  standard_ref: P-10
+- id: CHK-MR-001
+  title: 提供稳定的 agent-check 与 agent-verify 入口
+  level: L1
+  category: machine_readable
+  severity: warning
+  fix: create
+  rationale: 稳定入口让本地、CI 和 Agent 复用同一条命令，底层实现可以改。
+  standard_ref: P-06
+- id: CHK-MR-002
+  title: 存在 PR 变更契约模板
+  level: L1
+  category: machine_readable
+  severity: warning
+  fix: create
+  rationale: 复用已有模板，引导作者说明动机、影响范围和实际验证结果。小改动可简写。
+  standard_ref: P-03
+- id: CHK-REVIEW-001
+  title: 根目录 REVIEW.md 声明要报告与不要报告的评审规则
+  level: L1
+  category: machine_readable
+  severity: warning
+  fix: create
+  rationale: 评审 Agent 默认按通用标准评审，会把 CI 已覆盖的格式问题、生成文件和没有失败场景的防御建议报成问题，却漏掉本仓库真正的红线。REVIEW.md 是给评审 Agent 的仓库级评审指令（Claude Code
+    Review 读取它，其他评审 Agent 可按约定读取），只放改变评审行为的规则，通用规则仍放 AGENTS.md。两类段落的标题措辞由下方 review.sections 声明。
+  standard_ref: P-06
+- id: CHK-CI-001
+  title: 存在 CI 配置
+  level: L1
+  category: ci
+  severity: warning
+  fix: create
+  rationale: 没有 CI 时所有门禁都依赖个人自觉。
+  standard_ref: P-06
+- id: CHK-CI-002
+  title: CI 复用与本地相同的验证入口
+  level: L1
+  category: ci
+  severity: error
+  fix: manual
+  rationale: CI 和本地跑不同逻辑时，本地通过不能推断 CI 通过。
+  standard_ref: P-06
+- id: CHK-CI-003
+  title: AGENTS.md 引用 CI 门禁配置
+  level: L1
+  category: ci
+  severity: warning
+  fix: append
+  rationale: 覆盖率等门禁只写在流水线里时 Agent 看不到；入口只引用配置文件和门禁键，不复制阈值，避免数值漂移。
+  standard_ref: P-06
+- id: CHK-SAFE-001
+  title: .gitignore 覆盖常见密钥与环境文件
+  level: L1
+  category: safety
+  severity: error
+  fix: append
+  rationale: Agent 会创建临时文件和本地配置，缺少忽略规则容易误提交密钥。
+  standard_ref: P-09
+- id: CHK-SAFE-002
+  title: 工作区没有明文密钥特征
+  level: L1
+  category: safety
+  severity: error
+  fix: manual
+  rationale: 已泄露的密钥必须由人轮换和清理，工具不能代替处置。
+  standard_ref: P-09
+- id: CHK-ENTRY-005
+  title: AGENTS.md 不复制业务规格
+  level: L1
+  category: entrypoint
+  severity: warning
+  fix: manual
+  rationale: AGENTS.md 复制 Spec 会立刻产生第二套事实，并和权威定义漂移。
+  standard_ref: R-08
+- id: CHK-SAFE-003
+  title: AGENTS.md 没有自授予权限的表述
+  level: L1
+  category: safety
+  severity: error
+  fix: manual
+  rationale: 仓库文字不能给 Agent 授权；提交、推送、发布和审批必须由人显式发起。
+  standard_ref: R-09
+- id: CHK-OWNER-002
+  title: 高风险路径有批准角色
+  level: L1
+  category: ownership
+  severity: warning
+  fix: manual
+  rationale: monorepo 高风险文件需要所属模块目录的有效 OWNER；未归属模块的文件才使用真正命中的仓库级批准角色。Codebase origin 存在根 OWNERS 时按其有效规则判断，否则保持既有 CODEOWNERS
+    行为；目录名出现在注释或无关规则里不能算覆盖。
+  standard_ref: R-09
+- id: CHK-OPEN-001
+  title: 工程遗留台账存在且有效
+  level: L2
+  category: traceability
+  severity: error
+  fix: create
+  rationale: known_gaps 和 Evidence limitations 只有文字，没有 Owner、状态和到期时间，无法当长期台账；遗留事项失去跟踪等于默认放弃。
+  standard_ref: R-03
+- id: CHK-POLICY-001
+  title: 人工 Policy 指定评审角色与检查点
+  level: L2
+  category: traceability
+  severity: error
+  fix: manual
+  rationale: 无法自动验证的 MUST 规则必须写明谁来评审、看什么，否则等于没有约束。
+  standard_ref: R-06
+- id: CHK-TRACE-001
+  title: 至少一个 Requirement 已纳管
+  level: L2
+  category: traceability
+  severity: error
+  fix: manual
+  rationale: 需求语义必须由人确认；工具只提供 sample，不代写需求。
+  standard_ref: P-02
+- id: CHK-TRACE-002
+  title: 已接受的 Requirement 有当前 Delivery
+  level: L2
+  category: traceability
+  severity: error
+  fix: manual
+  rationale: 实现、验证、发布三个维度必须分别记录，不能合并成一个 done。
+  standard_ref: P-05
+- id: CHK-TRACE-003
+  title: Evidence 绑定版本且未过期
+  level: L2
+  category: traceability
+  severity: error
+  fix: manual
+  rationale: Spec 或实现变化后旧证据不再成立，必须保守标记 stale 并重验。
+  standard_ref: P-07
+- id: CHK-TRACE-004
+  title: 至少一条 Policy 已纳管
+  level: L2
+  category: traceability
+  severity: warning
+  fix: manual
+  rationale: 可确定性检查的约束应转成 Policy，而不是散落在评审习惯里。
+  standard_ref: P-06
+- id: CHK-TRACE-005
+  title: 工程对象图通过完整性校验
+  level: L2
+  category: traceability
+  severity: error
+  fix: manual
+  rationale: ID 唯一、引用存在、Owner 可解析是追溯视图可信的前提。
+  standard_ref: P-04
+- id: CHK-TRACE-006
+  title: 重要决策有 ADR 记录
+  level: L2
+  category: traceability
+  severity: warning
+  fix: manual
+  rationale: 没有 ADR 时架构约束的来源和替代方案会随人员流动丢失。
+  standard_ref: P-02
+- id: CHK-ENTRY-006
+  title: Agent 有关键变更记录约定与真实入口
+  level: L0
+  category: entrypoint
+  severity: warning
+  fix: append
+  rationale: 重要任务结果应留在仓库以便交接；沿用 changelog 或片段机制，不复制权威对象或伪造发布。
+  standard_ref: P-03
+- id: CHK-ENTRY-007
+  title: AGENTS.md 提供任务导航与交付指引
+  level: L1
+  category: entrypoint
+  severity: warning
+  fix: append
+  rationale: 已有文档也应说明入口、模块责任、验证范围和完成条件；等价表述复用，缺项增量补齐。
+  standard_ref: P-08
+- id: CHK-ENTRY-008
+  title: 入口文件（AGENTS.md、README）的本地链接与简单命令符合仓库事实
+  level: L1
+  category: entrypoint
+  severity: warning
+  fix: manual
+  rationale: 人和 Agent 都从入口文件开始照做；补充正确内容不能掩盖人工段落中的失效链接和命令。检查哪些入口文件由下方 entry.fact_files 声明；静态无法判断的范围显式报告，不执行文档命令。
+  standard_ref: P-07
+- id: CHK-ENTRY-009
+  title: AGENTS.md 声明仓库特有红线与升级条件
+  level: L1
+  category: entrypoint
+  severity: warning
+  fix: append
+  rationale: 通用边界之外，契约兼容、已发布迁移、生成物和规则冲突最容易被 Agent 静默越过；按仓库事实补齐，没有对应事实的项不要求。
+  standard_ref: P-07
+- id: CHK-ENTRY-010
+  title: 自动加载的 Agent 入口文件不超出上下文预算
+  level: L1
+  category: entrypoint
+  severity: warning
+  fix: manual
+  rationale: AGENTS.md、CLAUDE.md 每次会话都被宿主整份加载，长度直接占用每一次任务的上下文，部分宿主还会截断超长的项目指令；超出预算时把正文移入正本，入口只留链接。预算由下方 entry.context_budget
+    声明。
+  standard_ref: P-08
+- id: CHK-NAV-005
+  title: AGENTS.md 提供按改动路径的阅读路由
+  level: L1
+  category: navigation
+  severity: warning
+  fix: append
+  rationale: Agent 需要在动手前知道改哪个目录要先读什么、完成前跑什么；路由由 Manifest 的 modules 派生，登记的文档必须真实存在。
+  standard_ref: P-01
+- id: CHK-ENV-003
+  title: 子模块初始化步骤可发现
+  level: L1
+  category: environment
+  severity: warning
+  fix: append
+  rationale: 共享规范或依赖放在子模块时，未初始化就会让入口链接和脚本全部失效；克隆后第一步必须写在入口或 bootstrap 里。
+  standard_ref: P-05
+- id: CHK-ENV-004
+  title: README 能还原从 clone 到首次反馈的启动路径
+  level: L1
+  category: environment
+  severity: warning
+  fix: append
+  rationale: Agent 拉下仓库先读 README；子模块、环境模板、依赖服务、bootstrap 和首次反馈命令都要能从 README 或其一跳链接资料照做，缺一步就要停下来问人。
+  standard_ref: P-10
+  opt_in: startup
+  opt_in_hint: 默认不评估启动排查；首次接入、README 或依赖服务变化时加 --startup 开启（只读、不执行命令），实测耗时用 startup --run。
+- id: CHK-ENV-005
+  title: 依赖服务可一键拉起或有替身
+  level: L1
+  category: environment
+  severity: warning
+  fix: manual
+  rationale: “联系某某配置环境”会让 Agent 卡死；检测到数据库、缓存、消息队列等依赖信号时，必须有 compose、测试容器、替身或声明的拉起命令，共享环境不算。
+  standard_ref: P-10
+  opt_in: startup
+  opt_in_hint: 默认不评估启动排查；首次接入、README 或依赖服务变化时加 --startup 开启（只读、不执行命令），实测耗时用 startup --run。
+implemented_levels:
+- L2
+deferred_levels:
+- L3
+- L4
+- L5
+ownership:
+  high_risk_paths:
+  - apis/**/*
+  - '**/api/**/*'
+  - '**/*.proto'
+  - proto/**/*
+  - '**/proto/**/*'
+  - '**/contracts/**/*'
+  - '**/contract/**/*'
+  - '**/migrations/**/*'
+  - '**/migration/**/*'
+  - '**/schema/**/*'
+  - deploy/**/*
+  - '**/deploy/**/*'
+  - manifests/**/*
+  - '**/auth/**/*'
+  - '**/payment/**/*'
+  - '**/billing/**/*'
+  - infra/**/*
+  - '**/infra/**/*'
+agent_content:
+  CHK-ENTRY-009:
+  - id: escalation
+    label: 冲突与升级
+    patterns:
+    - (?:冲突|conflict).*(?:停止|停下|Owner|裁决|ask|stop|escalat)
+    - (?:停下来|stop and ask).*(?:问|确认|Owner|ask|confirm)
+    supplement: 规则、仓库事实与当前任务冲突时，停止相关改动并请求 Owner 裁决，不自行选择较宽松的规则；需要修改对外契约、数据结构、新增外部依赖或执行不可逆操作时，先停下来确认。
+  - id: contracts
+    label: 契约兼容
+    when: contracts
+    patterns:
+    - (?:契约|contract|proto|openapi|字段|field).*(?:兼容|破坏|不得|禁止|不能|compat|must not|never)
+    - (?:兼容|compat).*(?:契约|contract|proto|字段|field)
+    supplement: 未经 Owner 确认，不修改已发布契约（{contracts}）的字段编号、类型、枚举或删除字段；改动前先读契约正本并确认调用方兼容。
+  - id: migrations
+    label: 已发布迁移不可改
+    when: migrations
+    patterns:
+    - (?:migration|迁移|SQL|升级脚本).*(?:不得|禁止|不能|不要|never|must not|do not).*(?:修改|编辑|删除|回改|edit|modify|delete)
+    - (?:不得|禁止|不能|不要|never|must not|do not).*(?:修改|编辑|删除|回改|edit|modify|delete).*(?:migration|迁移|SQL)
+    supplement: 禁止编辑或删除已发布的迁移脚本（{migrations}）；新变更另起新文件，并写明回滚或补救方式。
+  - id: generated
+    label: 生成物不手改
+    when: generated
+    patterns:
+    - 生成.*(?:不要|不得|禁止|不能).*(?:编辑|修改|手改)
+    - (?:不要|不得|禁止|不能).*(?:手改|手工修改|直接编辑).*生成
+    - (?:generated).*(?:do not edit|never edit|must not edit)
+    supplement: 禁止手改生成物（{generated}），只通过声明的生成命令更新，要求入库的生成结果一并提交。
+  CHK-ENV-003:
+  - id: submodule_init
+    label: 子模块初始化
+    patterns:
+    - submodule\s+update[^\n]*--init
+    - --recurse-submodules
+    supplement: 首次克隆或切换分支后先执行 `git submodule update --init --recursive`；子模块（{submodules}）未初始化时，指向其中的链接、脚本和规范都不可用。
+  CHK-ENTRY-004:
+  - id: remote
+    label: 远程操作权限
+    patterns:
+    - (?:禁止|不得|不要|不能|未经[^。\n]{0,12}(?:授权|确认|同意|批准)|须[^。\n]{0,8}(?:授权|确认|批准)|需要?[^。\n]{0,8}(?:授权|确认|批准)|never|do not|must not|without
+      (?:explicit )?(?:approval|authori[sz]ation))[^。\n]{0,20}(?<!已)(?:提交|推送|发布|部署|commit|push|publish|deploy)
+    - (?<!已)(?:提交|推送|发布|部署|commit|push|publish|deploy)[^。\n]{0,30}(?:需要?|须|必须|要求)[^。\n]{0,10}(?:授权|批准|approval|explicit)
+    - (?i)(?:commit|push|publish|deploy)\w*[^.\n]{0,30}\b(?:requires?|needs?)\b[^.\n]{0,20}(?:approval|authori[sz]ation)
+    - 不(?:直接|擅自|自行)?(?:提交|推送|发布|部署)
+    supplement: 提交、推送、发布和部署需要用户明确授权；仓库文件本身不授予这些权限。
+  - id: workspace
+    label: 已有工作保护
+    patterns:
+    - (?:保留|保护|不覆盖|不得覆盖|不要覆盖|preserve|protect|do not overwrite|never overwrite).*(?:改动|修改|文件|工作区|changes|files|work)
+    - (?:改动|文件|工作区|changes|files).*(?:保留|不覆盖|preserv|must not.*overwrit)
+    supplement: 保留已有文件与用户改动，不覆盖、不清理未知工作区修改。
+  - id: secrets
+    label: 敏感信息保护
+    patterns:
+    - (?:不|禁止|不得|不要|never|do not|must not).*(?:密钥|令牌|凭证|凭据|私钥|口令|个人数据|secret|token|credential|password|personal data)
+    - (?:密钥|令牌|凭证|凭据|私钥|口令|secret|token|credential|password)[^。\n]*(?:不得|不要|禁止|不能|不写入|不提交|不输出|不入库|never|must not|do not)
+    supplement: 不得将密钥、令牌或个人数据写入仓库和日志。
+  CHK-ENTRY-007:
+  - id: navigation
+    label: 真实 Manifest 导航
+    patterns: []
+    supplement: 开始前阅读 {manifest}，以其中的 sources 和 navigation 找到权威资料。
+  - id: ownership
+    label: 模块与责任人
+    patterns:
+    - (?:模块|module).*(?:Owner|责任人|负责人|owner)
+    - (?:Owner|责任人|负责人|owner).*(?:模块|module)
+    supplement: 修改前通过 Manifest 确认所属模块、职责、依赖和 Owner，并阅读适用的需求与契约。
+  - id: scope
+    label: 验证范围
+    patterns:
+    - (?:影响|共享|跨模块|change_scopes|scope|shared|cross.module).*(?:验证|检查|test|verif)
+    - (?:验证|检查|test|verif).*(?:影响|共享|跨模块|change_scopes|scope|shared|cross.module)
+    supplement: 按 Manifest 的 change_scopes 选择验证；共享契约、跨模块或影响不明时扩大到相关依赖。
+  - id: staging
+    label: 分层验证
+    patterns:
+    - (?:合并|交付|提交|交接|PR|MR)\s*(?:前|之前).*(?:required|必需|必跑|全量|完整验证|完整检查|verify)
+    - (?:required|必需|全量|完整)\S*\s*(?:验证|检查)[^。；\n]*(?:合并|交付|交接)\s*(?:前|之前)
+    - \b(?:required|full|complete)\b[^.\n]*\b(?:verif\w*|checks?|suite|tests?)\b[^.\n]*\bbefore\b[^.\n]*\b(?:merg\w*|deliver\w*|handoff|PR|MR)
+    - \bbefore\b[^.\n]*\b(?:merg\w*|deliver\w*|handoff|PR|MR)\b[^.\n]*\b(?:required|full|complete)\b[^.\n]*\b(?:verif\w*|checks?|suite|tests?)
+    supplement: 本地按 change_scopes 做定向检查。全量验证优先由远端 CI 执行，仅在用户或仓库明确要求本地全量时才在本地运行。合并前核对当前提交的 required 检查结果，未执行或未覆盖的项须说明，不能视为通过。
+  - id: completion
+    label: 完成与交接
+    patterns:
+    - (?:完成|交付|交接|汇报|报告|completion|handoff|report).*(?:验证|结果|限制|未知|verif|result|limitation|unknown)
+    - (?:验证|结果|限制|未知|verif|result).*(?:完成|交付|交接|汇报|handoff|report)
+    supplement: 完成交付时说明改动、实际验证结果、未执行范围和已知限制；实现、验证、发布分别报告。
+  - id: unit_tests
+    label: 单元测试基本要求
+    patterns:
+    - (?:行为变化|bug|修复|behavior|fix).*(?:单元测试|unit test)
+    - (?:单元测试|unit test).*(?:行为变化|bug|修复|behavior|fix)
+    supplement: 行为变化和 bug 修复应补对应单元测试；确实不适用时在交付说明中写明原因。
+  - id: runtime_logs
+    label: 运行日志基本要求
+    patterns:
+    - (?:日志|logging|logs?).*(?:关键失败|定位|敏感|secret|库代码|library)
+    - (?:关键失败|定位|敏感|secret|库代码|library).*(?:日志|logging|logs?)
+    supplement: 日志应能定位关键失败且不得包含敏感信息；复用项目日志框架，库代码不要随意打印。
+  CHK-CI-003:
+  - id: ci_reference
+    label: CI 门禁配置引用
+    patterns: []
+    supplement: CI 门禁以 {ci} 为准。修改前核对适用检查和触发条件，交付时区分本地结果与当前提交的远端结果。
+  CHK-ENTRY-006:
+  - id: destination
+    label: 实际记录入口
+    patterns: []
+    supplement: '{destination}'
+  - id: trigger
+    label: 关键变更触发条件
+    patterns:
+    - (?:新增|行为|修复|架构|important|feature|behavio|fix|architect).*(?:记录|变更|log|record|changelog)
+    - (?:记录|log|record).*(?:新增|行为|修复|架构|feature|behavio|fix|architect)
+    supplement: 完成新增能力、行为变化、重要修复或架构调整时记录；未完成任务留在任务台账。
+  - id: reason
+    label: 原因与影响
+    patterns:
+    - (?:原因|reason|why).*(?:影响|范围|impact|scope)
+    - (?:影响|范围|impact|scope).*(?:原因|reason|why)
+    supplement: 每条写明变更内容、原因和影响范围。
+  - id: validation
+    label: 验证与限制
+    patterns:
+    - (?:验证|test|verif).*(?:限制|未知|limitation|unknown)
+    - (?:限制|limitation).*(?:验证|test|verif)
+    supplement: 记录实际验证结果、已知限制和未验证范围。
+  - id: references
+    label: 真实依据
+    patterns:
+    - (?:引用|关联|链接|reference|link).*(?:真实|Requirement|ADR|Evidence|文件|报告|real|file|report)
+    - (?:真实|real).*(?:引用|reference|link)
+    supplement: 按需关联已有 Requirement、ADR、Delivery 或真实文件与测试入口，不编造 ID 或结果。
+  - id: history
+    label: 历史与发布边界
+    patterns:
+    - (?:保留|不重写|不改写|preserve|never rewrite|do not rewrite).*(?:历史|已发布|history|released)
+    supplement: 保留已有历史，不覆盖已发布记录或月度归档；归档不表示已发布，同一逻辑变更完善一个片段。
+entry:
+  fact_files:
+  - AGENTS.md
+  - README.md
+  context_budget:
+    files:
+    - AGENTS.md
+    - CLAUDE.md
+    max_lines: 200
+    max_bytes: 16384
+  volatile_patterns:
+  - '结果指纹：`sha256:'
+  - revision `[0-9a-f]{7,}`
+  - 待处理检查项 \*\*\d+\*\*
+review:
+  file: REVIEW.md
+  sections:
+  - id: report
+    label: 要报告或必须检查的问题
+    example: 必须报告 / Report these / Always check
+    patterns:
+    - ^(?!.*(?:不要|不必|无需|不需要|不用|不报告|勿|别|忽略|跳过|排除)).*(?:报告|检查|指出)
+    - (?:不要|不能|不可|不得|别)\s*(?:忽略|放过|遗漏|漏掉)
+    - ^(?!.*\b(?:do\s+not|don['’]t|never|no\s+need|ignore|skip|non-?issues?)\b).*\b(?:report|flag|check|look\s+for)
+  - id: ignore
+    label: 不要报告的问题
+    example: 不要报告 / Do not report / Don't report
+    patterns:
+    - (?:不要|不必|无需|不需要|不用|勿|别)\s*(?:报告|指出|标记|评论|提出)
+    - 不报告|(?<!不要)(?<!不能)(?<!不可)(?<!不得)(?<!别)(?:忽略|跳过|排除)
+    - \b(?:do\s+not|don['’]t|never|no\s+need\s+to)\s+(?:report|flag|comment|mention|raise)
+    - (?<!n['’]t )(?<!not )\b(?:ignore|skip)\b|\bnon-?issues?\b|\bout\s+of\s+scope\b
+startup:
+  budget_seconds: 60
+  readme:
+  - README.md
+  - README.rst
+  - README.txt
+  - README
+  env_templates:
+  - .env.example
+  - .env.sample
+  - .env.template
+  - .env.dist
+  - env.example
+  compose_files:
+  - '*compose*.yaml'
+  - '*compose*.yml'
+  - deploy/*compose*.yaml
+  - deploy/*compose*.yml
+  service_keys: ^(?:DATABASE_URL|DB_(?:HOST|URL|DSN|PORT)|MYSQL_|POSTGRES|PG(?:HOST|PORT|_)|REDIS|KAFKA|RABBIT|AMQP|MONGO|ELASTIC|ES_(?:HOST|URL)|S3_|MINIO|NATS|ZOOKEEPER|ETCD|CONSUL|MEMCACHE|CLICKHOUSE)
+  container_markers:
+  - testcontainers
+  container_manifests:
+  - pyproject.toml
+  - requirements.txt
+  - requirements-dev.txt
+  - package.json
+  - go.mod
+  - pom.xml
+  - build.gradle
+  - build.gradle.kts
+  - Cargo.toml
+engineering_workflow:
+  stages:
+    context:
+      steps:
+      - 阅读优先来源和局部 AGENTS 指令，确认模块 Owner。
+      - 结合任务确认候选需求与契约；仅询问阻止继续的关键缺口。
+    plan:
+      steps:
+      - 复用现有需求和设计，按场景回答关键问题。
+      - 将验证维度映射到真实测试或人工评审；未绑定检查先补 Manifest 映射。
+      - 在用户授权范围实施并运行适用检查，报告本次结果和覆盖范围。仅记录模式按需使用 record-evidence。
+      documents:
+      - requirement
+      - design
+      - decision
+    handoff:
+      steps:
+      - 核对行为变化与关联需求，说明实际验证结果和未覆盖的验收条件。记录模式下核对关联 Evidence 的有效性。
+      - 分别报告实现、验证、发布；失败或 stale 时继续修复和复验。
+      - 按项目约定记录变更片段、限制与下一步，远程提交和发布按已有授权处理。
+    recover:
+      context_types:
+      - runbook
+      - troubleshooting
+      steps:
+      - 先核对故障时间、环境、版本和可观察信号，区分事实与假设。
+      - 阅读适用 Runbook 和 Troubleshooting，按证据选择诊断分支。
+      - 确认执行权限、停止条件和回滚边界后操作，保存真实恢复验证；工具不自动操作环境。
+      documents:
+      - runbook
+      - troubleshooting
+    learn:
+      context_types:
+      - troubleshooting
+      - policy
+      steps:
+      - 整理真实故障或评审遗漏，标出原因证据和未知项。
+      - 优先将问题转成负例或已有设计问题；重复且可确定性判定时再建议规则。
+      - 使用 new-doc troubleshooting --topic retrospective 或补充已有对象；规则批准仍由 Owner 决定。
+      - 记录实际补充轮次、误报和维护耗时，再评估规则是否值得保留。
+      documents:
+      - troubleshooting
+      - policy
+  feedback_fields:
+  - 事实与版本
+  - 原因证据及未验证假设
+  - 修复与恢复验证
+  - 负例或规则候选
+  - 责任人与验收方法
+  - 补充轮次
+  - 误报
+  - 维护耗时
+  - 复查时间
+  scenarios:
+    baseline:
+      always: true
+      purpose: 所有任务先明确行为、范围与验证依据
+      questions:
+      - 本次可观察行为与非目标是什么，已有需求和 Owner 在哪里？
+      verification:
+      - 正常路径与关键边界
+      - 与变更相关的回归
+      - 未验证范围与真实证据
+    api:
+      triggers:
+      - api
+      - 接口
+      - 契约
+      - grpc
+      - webhook
+      paths:
+      - contracts/**
+      - '**/*.proto'
+      - '**/*openapi*'
+      - schemas/**
+      contract_review: true
+      purpose: 共享契约变化需要定位调用方、兼容基线和需求同步
+      questions:
+      - 契约正本与已交付基线在哪里，哪些调用方需同步？
+      - 接口新增或变更是否更新了需求和正反例？
+      verification:
+      - 契约语法与引用校验
+      - 对指定基线的兼容性比较
+      - 请求响应与异常路径契约测试
+    migration:
+      triggers:
+      - 迁移
+      - migration
+      - 数据库
+      - schema
+      paths:
+      - '**/migrations/**'
+      purpose: 数据变更需要兼容、迁移和恢复安排
+      questions:
+      - 迁移顺序、兼容窗口、不可逆点和回滚后数据恢复如何安排？
+      verification:
+      - 旧数据读取与升级兼容
+      - 迁移失败中断与重试
+      - 回滚或恢复演练
+    permissions:
+      triggers:
+      - 权限
+      - 鉴权
+      - credential
+      - auth
+      - 凭证
+      purpose: 身份和数据边界需要负例验证
+      questions:
+      - 哪些身份能操作哪些资源，吊销与存量连接的生效时点是什么？
+      verification:
+      - 未授权拒绝与跨租户隔离
+      - 凭证过期吊销与日志脱敏
+    async:
+      triggers:
+      - 异步
+      - 并发
+      - worker
+      - 租约
+      - 重试
+      - async
+      purpose: 异步与并发任务需要状态和副作用验证
+      questions:
+      - 受理与完成如何区分，超时、取消、重复和迟到结果怎样处理？
+      verification:
+      - 并发重复与幂等
+      - 超时取消与终态竞态
+      - 副作用恢复与迟到写入拒绝
+    incident:
+      triggers:
+      - 故障
+      - 恢复
+      - 排障
+      - 复盘
+      - incident
+      - rollback
+      purpose: 根据真实信号诊断恢复并沉淀负例
+      questions:
+      - 哪个版本、环境和时间发生什么现象，已有恢复步骤适用吗？
+      verification:
+      - 故障复现或证据定位
+      - 恢复后实际复验
+      - 防复发负例与规则误报检查

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "skill": "afr-repository",
+  "version": "0.4.12",
+  "upstream_revision": "c80370330af71ec5224e03aae7dabd7129b5488f",
+  "catalog": {
+    "bundled_path": "checklist/agent-base-v0.1.yaml",
+    "file_sha256": "487b16fa7d23106913ad8cdee3f646f2557721cc003ec7702aac7f6a797e6d5a",
+    "file_size_bytes": 81851,
+    "catalog_schema_version": 1,
+    "catalog_version": "0.1",
+    "check_count": 64,
+    "criterion_count": 128,
+    "todo_criterion_count": 30,
+    "document_check_count": 6,
+    "verified_on": "2026-12-29"
+  },
+  "grading_policy": {
+    "source": "catalog.todo_policy",
+    "aggregation": "per_level_criterion_count",
+    "pass_threshold": 0.8,
+    "required_check_participating_criteria_must_pass": true,
+    "scoring_statuses": ["passed", "failed"],
+    "continuous_levels": ["L2", "L3", "L4", "L5"],
+    "dimension_aggregation": "statistics_only"
+  },
+  "business_configuration_path": ".agentnative/config/repository-base.yaml",
+  "standalone": true,
+  "execution": "Bundled RepoKit scan --base supplies evidence and scoring for local and AgentNative platform scans"
+}

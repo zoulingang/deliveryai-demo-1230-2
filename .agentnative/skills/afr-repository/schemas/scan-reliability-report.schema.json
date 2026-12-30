@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/scan-reliability-report.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version", "kind", "status", "snapshot_sha256", "subject_revision", "tool_revision",
+    "rules", "checks", "findings", "summary", "coverage", "comparison", "reconciliation", "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "scan-reliability-report"},
+    "status": {"enum": ["publishable", "needs_review", "incomplete"]},
+    "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "subject_revision": {"type": ["string", "null"]},
+    "tool_revision": {"type": ["string", "null"]},
+    "rules": {
+      "type": "object",
+      "required": ["path", "sha256", "version", "ids"],
+      "properties": {
+        "path": {"const": "checklist/scan-reliability-v0.1.yaml"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "version": {"type": "string"},
+        "ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+      },
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status", "finding_codes"],
+        "properties": {
+          "id": {"type": "string"},
+          "status": {"enum": ["passed", "needs_review", "incomplete", "not_checked"]},
+          "finding_codes": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "code", "severity", "reason", "parent_id", "criterion_id", "level", "required", "paths"],
+        "properties": {
+          "rule_id": {"type": "string"},
+          "code": {"type": "string"},
+          "severity": {"enum": ["incomplete", "review", "info"]},
+          "reason": {"type": "string"},
+          "parent_id": {"type": ["string", "null"]},
+          "criterion_id": {"type": ["string", "null"]},
+          "level": {"type": ["string", "null"]},
+          "required": {"type": "boolean"},
+          "paths": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "coverage": {"type": "object"},
+    "comparison": {"type": "object"},
+    "reconciliation": {
+      "type": "object",
+      "required": ["status", "candidates", "conflicts", "limits"],
+      "properties": {
+        "status": {"enum": ["not_checked", "unavailable", "partial", "checked"]},
+        "reason": {"type": "string"},
+        "revision": {"type": "string"},
+        "limits": {"type": "array", "items": {"type": "string"}},
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "operation", "source", "line", "definition", "definition_line",
+                         "source_blob", "definition_blob", "cwd", "chain", "confidence"],
+            "properties": {
+              "id": {"type": "string"},
+              "operation": {"type": "string"},
+              "source": {"type": "string"},
+              "line": {"type": "integer", "minimum": 1},
+              "definition": {"type": "string"},
+              "definition_line": {"type": "integer", "minimum": 1},
+              "source_blob": {"type": "string", "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"},
+              "definition_blob": {"type": "string", "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"},
+              "cwd": {"type": "string"},
+              "chain": {"type": "array", "items": {
+                "type": "object", "required": ["path", "line"],
+                "properties": {"path": {"type": "string"}, "line": {"type": "integer", "minimum": 1}},
+                "additionalProperties": false
+              }},
+              "confidence": {"const": "static_candidate"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "conflicts": {"type": "array", "items": {"$ref": "#/$defs/reconciliationResult"}},
+        "results": {"type": "array", "items": {"$ref": "#/$defs/reconciliationResult"}},
+        "files_read": {"type": "integer", "minimum": 0},
+        "rejected_references": {"type": "integer", "minimum": 0},
+        "scope": {"const": "documented_go_commands_scripts_and_make"},
+        "tree_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "reconciliationResult": {
+      "type": "object", "required": ["criterion_id", "result_status", "state", "candidate_ids"],
+      "properties": {
+        "criterion_id": {"type": "string"},
+        "result_status": {"enum": ["passed", "failed", "todo", "unknown", "skipped", "not_applicable"]},
+        "state": {"enum": ["supported", "conflict", "configured_skip", "no_candidate"]},
+        "candidate_ids": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    }
+  }
+}

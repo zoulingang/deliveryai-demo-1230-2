@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "id": "repository-id",
+    "name": "repository-name",
+    "owner": "[待确认]",
+    "profile": "generic",
+    "verification_mode": "live"
+  },
+  "sources": {
+    "requirements": ["specs/requirements/*.yaml"],
+    "deliveries": ["specs/deliveries/*.yaml"],
+    "evidence": [],
+    "policies": ["policies/*.yaml"],
+    "waivers": ["policies/waivers/*.yaml"],
+    "adrs": ["architecture/decisions/ADR-*.md"],
+    "contracts": ["contracts/**"]
+  },
+  "modules": [
+    {
+      "id": "root",
+      "path": ".",
+      "responsibility": "[待确认]",
+      "boundaries": ["[待确认]"],
+      "dependencies": [],
+      "owner": "[待确认]",
+      "checks": ["verify"]
+    }
+  ],
+  "commands": {},
+  "change_scopes": [],
+  "external_systems": {
+    "evidence": [],
+    "release": []
+  }
+}

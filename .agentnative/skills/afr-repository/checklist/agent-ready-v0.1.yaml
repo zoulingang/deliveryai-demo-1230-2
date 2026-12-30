@@ -1,0 +1,2434 @@
+# 仓库成熟度检查目录
+#
+# L2-L4 检查项按标准 revision 582 的“检查项与通过线”拆为可检测细则；标准尚未定义 L5 检查项。
+# check 或 criteria 可用 skip: true 从中央目录停用；业务仓库 profile 可用同 ID 的 skip 覆盖，
+# 包括以 skip: false 重新启用。配置跳过项不执行 detector，也不进入评分分母。
+schema_version: 1
+checklist_id: repository-maturity
+version: '0.1'
+levels:
+- L1
+- L2
+- L3
+- L4
+- L5
+default_level: L1
+target_level: L4
+implemented_levels:
+- L2
+- L3
+- L4
+deferred_levels:
+- L5
+pass_threshold: 0.8
+source:
+  revision: 582
+  local_interpretation: AFR 仓库能力口径：发布准出报告与审计留存作为补充评估，保留真实结果及待核验状态，不参与仓库授级；等级不代表发布准出、运行态或审计合规通过。
+  section: 分阶段评估标准 / 检查项与通过线
+  report_revision: 582
+  report_section: 8. AFR.md 报告
+  upstream_revision: 3339
+  upstream_section: 阶段分级Roadmap与评估项详表
+todo_policy: 各等级按阶段和维度分别应用水桶原则：每维度至少 80% 的参与检查项通过，required 项必须通过；暂不检测项不参与父项聚合或评分分母。仓库按 L2、L3、L4 连续授级；L2 达标时仍展示 L3/L4 进度。L5 暂无标准检查项，不授级。
+checks:
+- id: L2-BASE-CONTEXT-001
+  stage: 通用基础
+  dimension: 上下文文档
+  title: AGENTS.md 精简、准确、完备
+  acceptance: 有 AGENTS.md 文件（以及其他团队内 Agent 的上下文文件，例如 CLAUDE.md，后文仅以 AGENTS.md 指代） 整个文件不超过 16KB 包含搭建开发测试环境的说明，AI 可直接执行环境 setup
+    有保鲜手段（例如 CI 中包含更新 AGENTS.md 的流程等），信息实时准确
+  criteria:
+  - id: C1
+    text: 有 AGENTS.md 文件；团队使用等价上下文文件时一并纳入检查。
+    detector: CHK-ENTRY-002
+  - id: C2
+    text: AGENTS.md 整个文件不超过 16KB。
+    detector: L2-BASE-CONTEXT-001-C2
+  - id: C3
+    text: 包含搭建开发测试环境的说明，AI 可直接执行环境 setup。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  - id: C4
+    text: 有保鲜手段，例如 CI 中包含更新或校验 AGENTS.md 的流程，且信息实时准确。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 5
+  detection_method: S
+  level: L2
+  required: true
+  category: 上下文文档
+  severity: error
+  fix: manual
+- id: L2-BASE-CONTEXT-002
+  stage: 通用基础
+  dimension: 上下文文档
+  title: 具备 README，内容和结构合理
+  acceptance: 文件存在且内容包含仓库结构，有 submodule 的要带关于 submodule 的说明；README 至少介绍一项环境准备、构建、运行或测试入口，使开发者可定位开发方式。
+  criteria:
+  - id: C1
+    text: README 文件存在。
+    detector: CHK-ENTRY-001
+  - id: C2
+    text: README 包含仓库结构说明；存在 submodule 的仓库时包含 submodule 说明。
+    detector: L2-BASE-CONTEXT-002-C2
+  - id: C3
+    text: README 至少介绍一项环境准备、构建、运行或测试入口；不强制重复说明代码 clone。
+    detector: L2-BASE-CONTEXT-002-C3
+  - id: C4
+    text: 开发者能基于 README 定位至少一个可执行的开发、构建、运行或测试命令。
+    detector: L2-BASE-CONTEXT-002-C4
+  weight: 3
+  detection_method: S
+  level: L2
+  required: true
+  category: 上下文文档
+  severity: error
+  fix: manual
+- id: L2-REQ-MANAGED-001
+  stage: 需求
+  dimension: 需求纳管
+  title: 需求与验收说明可追溯
+  aggregation: any
+  acceptance: 复用现有需求、Issue/MR、方案或文档中表达目标、范围及验收的记录或入口；不强制 PRD 格式、workitems 目录、Meego
+    ID 或逐任务审批。
+  criteria:
+  - id: C1
+    text: 现有需求材料或协作入口能够表达目标、范围与验收；PRD 是可选来源。
+    detector: L2-REQ-MANAGED-001-C1
+  - id: C2
+    text: 需求、Issue 或 MR 的关联引用可追溯，不限特定平台 ID。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  - id: C3
+    text: 按实际采用的需求来源抽样核对目标、范围和验收。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 3
+  detection_method: S
+  level: L2
+  required: false
+  category: 需求纳管
+  severity: warning
+  fix: manual
+  intent_evidence:
+    prose_only: true
+    paths:
+    - README.md
+    - AGENTS.md
+    - docs/**/*.md
+    - requirements/**/*.md
+    - .github/pull_request_template.md
+    - .github/PULL_REQUEST_TEMPLATE/**/*.md
+    - .gitlab/merge_request_templates/**/*.md
+    - .codebase/pull_request_template.md
+    follow_routes: true
+    patterns:
+    - 目标|需求|范围|背景|目的|\b(?:goals?|scope|requirements?|motivation|problem)\b
+    - 验收|验证|测试|\b(?:acceptance|verification|validation|tests?)\b
+- id: L2-DESIGN-ARCH-001
+  stage: 设计
+  dimension: 架构与职责
+  title: 架构和职责说明
+  acceptance: 在 architecture 中包含仓库架构，目录树和模块职责说明，职责模块划分清晰，符合 SOLID 原则
+  criteria:
+  - id: C1
+    text: architecture 中包含仓库架构说明。
+    detector: L2-DESIGN-ARCH-001-C1
+  - id: C2
+    text: architecture 中包含目录树。
+    detector: L2-DESIGN-ARCH-001-C2
+  - id: C3
+    text: architecture 中包含模块职责说明，职责模块划分清晰。
+    detector: L2-DESIGN-ARCH-001-C3
+  - id: C4
+    text: 模块职责划分符合 SOLID 原则。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 4
+  detection_method: S
+  level: L2
+  required: true
+  category: 架构与职责
+  severity: error
+  fix: manual
+- id: L2-DESIGN-DECISION-001
+  stage: 设计
+  dimension: 架构与职责
+  title: 决策记录
+  aggregation: any
+  acceptance: 已有 ADR 或技术方案记录包含决策结论或依据即可；允许独立记录，不强制关联 workitems/PRD。
+  criteria:
+  - id: C1
+    text: 存在可读取、可追溯的 ADR 或技术方案记录，不要求采用特定需求目录。
+    detector: L2-DESIGN-DECISION-001-C1
+  - id: C2
+    text: 已有 ADR 或技术方案记录包含决策结论。
+    detector: L2-DESIGN-DECISION-001-C2
+  - id: C3
+    text: 已有 ADR 或技术方案记录包含形成决策的背景、理由或权衡。
+    detector: L2-DESIGN-DECISION-001-C3
+  weight: 2
+  detection_method: S
+  level: L2
+  required: true
+  category: 架构与职责
+  severity: error
+  fix: manual
+  decision_evidence:
+    prose_only: true
+    paths:
+    - adr/**/*.md
+    - adrs/**/*.md
+    - architecture/**/*.md
+    - docs/architecture/**/*.md
+    - docs/adr/**/*.md
+    - docs/adrs/**/*.md
+    - docs/decisions/**/*.md
+    - docs/designs/**/*.md
+    exclude_paths:
+    - '**/templates/**'
+    - '**/*template*'
+    - '**/*模板*'
+    identity_pattern: (?im)(?:^|/)(?:adrs?|decisions)(?:/|[-_])|(?:^|/)ADR[-_]|^(?:type|kind):\s*[\x22\x27]?(?:adr|decision)\b|^id:\s*[\x22\x27]?ADR-|^#{1,6}\s+.*(?:架构决策|Architecture
+      Decision Record)|^#{1,6}\s+.*(?:评审结论|决策结论|方案选择|Review Conclusions?|Decision
+      Record)
+    criteria_patterns:
+      C1:
+      - (?im)^#{1,6}\s+.*(?:决策|结论|选型|背景|原因|依据|权衡|decision|context|rationale|alternatives?)
+      C2:
+      - (?im)^#{1,6}\s+.*(?:决策|结论|选型|方案|decision|chosen|resolution)
+      C3:
+      - (?im)^#{1,6}\s+.*(?:原因|依据|权衡|取舍|考虑|背景|context|rationale|alternatives?|consequences?)
+    meaningful_sections: true
+- id: L2-DESIGN-OWNER-001
+  stage: 设计
+  dimension: 架构与职责
+  title: OWNER 清晰
+  acceptance: 在 codebase 推荐的 CODEOWNER 或者 OWNER 文件中记录了 owner，知识库中的文档有 maintainer；高危红线审批 owner 在 docs 中有明确记录；
+  criteria:
+  - id: C1
+    text: 在 Codebase 推荐的 CODEOWNERS 或 OWNER 文件中记录有效 Owner。
+    detector: L2-DESIGN-OWNER-001-C1
+  - id: C2
+    text: Owner 规则覆盖仓库全部受管文件。
+    detector: L2-DESIGN-OWNER-001-C2
+  - id: C3
+    text: 文档维护人可由显式 maintainer/owner 或该文档的 Git 提交作者定位。
+    detector: L2-DESIGN-OWNER-001-C3
+  - id: C4
+    text: 高危或红线操作的审批 Owner 在 docs 中有明确记录。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 2
+  detection_method: S
+  level: L2
+  required: false
+  category: 架构与职责
+  severity: error
+  fix: manual
+- id: L2-DESIGN-RULES-001
+  stage: 设计
+  dimension: 架构与职责
+  title: rules 明确
+  aggregation: any
+  acceptance: rules/ 下有约束规范即通过，不要求证明仓库其他位置无重复或历史约束。
+  criteria:
+  - id: C1
+    text: 明确的约束规范集中放在 rules/ 目录下。
+    detector: L2-DESIGN-RULES-001-C1
+  - id: C2
+    text: rules/ 目录下存在明确的约束规范；暂不要求反向证明其他位置没有散落规则。
+    detector: L2-DESIGN-RULES-001-C2
+  - id: C3
+    text: 通用约束可以引用 common-library-ai，仓库只保留适用范围和差异。
+    detector: L2-DESIGN-RULES-001-C3
+  weight: 3
+  detection_method: S
+  level: L2
+  required: false
+  category: 架构与职责
+  severity: error
+  fix: manual
+- id: L2-DESIGN-API-001
+  stage: 设计
+  dimension: 接口与数据结构
+  title: 具备完善的接口设计规范及对应的接口定义校验、CI 检查和评审机制
+  design_patterns:
+  - (?<![A-Za-z0-9_])(?:api|http|rest(?:ful)?|rpc|idl|protobuf|thrift|openapi|swagger)(?![A-Za-z0-9_])|接口
+  - 规范|规则|约定|设计|\b(?:design|rules?|guidelines?|specification|conventions?)\b
+  external_contract_patterns:
+  - \b(?:idl|thrift|protobuf|openapi)\b|接口(?:定义|契约)|契约源
+  - (?:https?://|ssh://|git@)\S+|(?:[\w-]+\.)+[\w-]+/[\w./-]+|(?<![\w.])(?:\.\./|/)[\w./-]+|(?:外部|独立仓库|其他仓库|external).*?(?:[\w.-]+/)+[\w.-]+
+  acceptance: >-
+    接口设计规范接受 API、HTTP/RPC、接口或等价描述，不强制 Swagger 等专有术语。
+    接口定义可位于本仓库或独立仓库，允许通过项目文档说明外部 IDL 的仓库地址或文件位置，
+    不要求复制到本仓库或使用特定声明格式。CI 按真实契约核验校验与工具，不执行仓库命令；
+    外部定义及对应校验无法核实时标记待核验，不仅因本仓库缺少 IDL 文件判定契约缺失。
+  criteria:
+  - id: C1
+    text: 有 API、HTTP/RPC、接口或等价设计规范，允许引用统一规范，不要求特定格式名。
+    detector: L2-DESIGN-API-001-C1
+  - id: C2
+    text: >-
+      CI 关联真实接口契约的校验或生成物一致性检查；契约可位于外部仓库并由项目文档说明位置。
+      仅声明位置、代码生成或生成代码编译不算契约校验；外部校验无法核实时标记待核验。
+    detector: L2-DESIGN-API-001-C2
+  - id: C3
+    text: >-
+      CI 接口检查可关联对应工具及契约输入，披露校验类型与静态范围；
+      接受项目文档说明的外部契约位置，无法核实对应校验时标记待核验，不视为通过。
+    detector: L2-DESIGN-API-001-C3
+  - id: C4
+    text: docs 中有接口设计评审记录。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 3
+  detection_method: S
+  level: L2
+  required: true
+  category: 接口与数据结构
+  severity: error
+  fix: manual
+  api_detection:
+    protocols:
+      openapi:
+        paths:
+        - '**/openapi*.yaml'
+        - '**/openapi*.yml'
+        - '**/openapi*.json'
+        - '**/swagger*.yaml'
+        - '**/swagger*.json'
+        - '**/*.swagger.json'
+        - '**/swagger*.yml'
+      protobuf:
+        paths:
+        - '**/*.proto'
+      thrift:
+        paths:
+        - '**/*.thrift'
+    tools:
+    - command: ^(?:\S*/)?(?:thrift|thriftgo|thrift-lint|thriftcheck|kitex)\b
+      checks:
+      - --dry-run\b
+      - \b(?:lint|check|validate|breaking|compat)\b
+    - command: ^(?:\S*/)?buf\b
+      checks:
+      - \b(?:lint|breaking)\b
+    - command: ^(?:\S*/)?(?:spectral|swagger-cli|openapi-generator|api_ci)\b
+      checks:
+      - \b(?:lint|check|validate|breaking|compat)\b
+    - command: ^(?:\S*/)?protoc\b
+      checks:
+      - --descriptor_set_out\b
+    - command: ^(?:\S*/)?(?:openapi-spec-validator|python3?\s+-m\s+openapi_spec_validator)\b
+      checks:
+      - .*
+    python_validators:
+    - OpenAPIV2SpecValidator
+    - OpenAPIV3SpecValidator
+    - OpenAPIV30SpecValidator
+    - OpenAPIV31SpecValidator
+    check_operations:
+    - \b(?:lint|check|validate|breaking|compat)\b
+    - --dry-run\b
+    operation_tokens:
+    - lint
+    - check
+    - validate
+    - breaking
+    - compat
+    output_options:
+    - -output
+    - --output
+    - -o
+    - -out
+    - --out
+    - --descriptor_set_out
+- id: L2-CODE-ENV-001
+  stage: 编码
+  dimension: 环境、构建与依赖
+  title: 标准开发命令可发现、可执行
+  acceptance: 检查初始化、构建、Lint、测试和验证入口是否清晰可用，且实际执行能返回准确结果与失败原因
+  criteria:
+  - id: C1
+    text: 初始化入口清晰可发现。
+    detector: L2-CODE-ENV-001-C1
+  - id: C2
+    text: 构建入口清晰可发现。
+    detector: L2-CODE-ENV-001-C2
+  - id: C3
+    text: Lint 入口清晰可发现。
+    detector: L2-CODE-ENV-001-C3
+  - id: C4
+    text: 测试入口清晰可发现。
+    detector: L2-CODE-ENV-001-C4
+  - id: C5
+    text: 验证入口清晰可发现。
+    detector: L2-CODE-ENV-001-C5
+  - id: C6
+    text: 上述入口实际可执行，并能返回准确结果与失败原因。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 5
+  detection_method: S/D
+  level: L2
+  required: true
+  category: 环境、构建与依赖
+  severity: error
+  fix: manual
+- id: L2-CODE-ENV-002
+  stage: 编码
+  dimension: 环境、构建与依赖
+  title: 开发环境可一键初始化
+  acceptance: 是否有一条写进文档的命令即可完成依赖安装与初始化，如 make install-dev 或者基于 devbox 的一键初始化，或者基于容器基础设施的一键初始化研发环境及其配套的模板变量定义。
+  criteria:
+  - id: C1
+    text: 已有开发环境说明文档即可；不要求额外声明初始化命令。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/environments/**/*.md, docs/environment/**/*.md, docs/enviroment/**/*.md]
+      document: true
+      environment: true
+      terms_any: ['environment_type: development', 研发环境, 研发使用, 开发环境, development environment, dev environment, 本地开发, 开发准备, local development, development setup]
+      metadata_if_present: {environment_type: development}
+  - id: C2
+    text: 该命令能完成依赖安装与环境初始化，例如 make install-dev、devbox 或容器化初始化。
+    detector: L2-CODE-ENV-002-C2
+  - id: C3
+    text: 需要模板变量时，仓库提供配套变量定义。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 5
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 环境、构建与依赖
+  severity: error
+  fix: manual
+- id: L2-CODE-ENV-003
+  stage: 编码
+  dimension: 环境、构建与依赖
+  title: 依赖锁文件完整，依赖版本可复现
+  acceptance: 检查直接与间接依赖是否通过锁文件或等效机制固定版本，且同一代码版本在本地和 CI 中可安装得到一致的依赖集合
+  criteria:
+  - id: C1
+    text: 直接依赖通过锁文件或等效机制固定版本。
+    detector: L2-CODE-ENV-003-C1
+  - id: C2
+    text: 间接依赖通过锁文件或等效机制固定版本。
+    detector: L2-CODE-ENV-003-C2
+  - id: C3
+    text: 同一代码版本在本地和 CI 中可安装得到一致的依赖集合。
+    detector: L2-CODE-ENV-003-C3
+  weight: 4
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 环境、构建与依赖
+  severity: error
+  fix: manual
+- id: L2-CODE-ENV-004
+  stage: 编码
+  dimension: 环境、构建与依赖
+  title: 工具链版本有明确基线
+  acceptance: 检查影响构建的工具链版本是否固定且本地与 CI 一致
+  criteria:
+  - id: C1
+    text: 影响构建的工具链版本已固定。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该检查项标记为暂不检测。
+  - id: C2
+    text: 本地与 CI 使用一致的工具链版本基线。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该检查项标记为暂不检测。
+  weight: 3
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 环境、构建与依赖
+  severity: error
+  fix: manual
+- id: L2-CODE-STATIC-001
+  stage: 编码
+  dimension: 静态检查
+  title: 代码规范有有效检查
+  acceptance: 可从流水线、仓库命令或 Hook 定位格式化、Lint、命名和类型检查入口，静态识别不证明完整覆盖。
+  criteria:
+  - id: C1
+    text: 代码格式化检查有可识别的工具入口。
+    detector: L2-CODE-STATIC-001-C1
+  - id: C2
+    text: Lint 检查有可识别的工具入口。
+    detector: L2-CODE-STATIC-001-C2
+  - id: C3
+    text: 命名检查有可识别的工具入口。
+    detector: L2-CODE-STATIC-001-C3
+  - id: C4
+    text: 类型检查有可识别的工具入口。
+    detector: L2-CODE-STATIC-001-C4
+  weight: 3
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+- id: L2-CODE-STATIC-002
+  stage: 编码
+  dimension: 静态检查
+  title: 忽略规则覆盖敏感文件、环境和构建产物
+  acceptance: 检查忽略规则是否覆盖真实工作区中的敏感配置和无需入库的产物，并匹配工作区实际范围
+  criteria:
+  - id: C1
+    text: 忽略规则覆盖真实工作区中的敏感配置、环境文件和密钥文件。
+    detector: L2-CODE-STATIC-002
+  - id: C2
+    text: 忽略规则覆盖真实工作区中无需入库的构建产物。
+    detector: L2-CODE-STATIC-002-C2
+  - id: C3
+    text: 忽略规则与工作区实际技术栈和目录范围匹配。
+    detector: L2-CODE-STATIC-002-C3
+  weight: 3
+  detection_method: S
+  level: L2
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+  detector: true
+- id: L2-CODE-SECURITY-001
+  stage: 编码
+  dimension: 静态检查
+  title: 密钥泄露检测
+  acceptance: 工作区没有明文密钥特征
+  criteria:
+  - id: C1
+    text: 工作区没有明文密钥特征。
+    detector: L2-CODE-SECURITY-001
+  weight: 5
+  detection_method: S
+  level: L2
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+  detector: true
+- id: L2-CODE-MERGE-001
+  stage: 编码
+  dimension: 合入与评审
+  title: 具备完善的保护分支与合入准入规范及对应的平台检查
+  acceptance: 具备完善的保护分支与合入准入规范及对应的平台检查
+  criteria:
+  - id: C1
+    text: Codebase 默认分支已保护并限制直接推送。
+    detector: L2-CODE-MERGE-001-C1
+  - id: C2
+    text: 仓库文档说明合入准入要求。
+    detector: L2-CODE-MERGE-001-C2
+  - id: C3
+    text: Codebase 保护规则要求 Review、CodeOwner、必需 Check Run 和审批。
+    detector: L2-CODE-MERGE-001-C3
+  weight: 4
+  detection_method: D
+  level: L2
+  required: false
+  category: 合入与评审
+  severity: error
+  fix: manual
+- id: L2-TEST-EFFECT-001
+  stage: 测试
+  dimension: 测试有效性
+  title: 测试用例
+  acceptance: 检测是否有UT、E2E的测试用例
+  criteria:
+  - id: C1
+    text: 有单元测试用例。
+    detector: L2-TEST-EFFECT-001-C1
+  - id: C2
+    text: 有端到端测试用例。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 5
+  detection_method: unspecified
+  level: L2
+  required: false
+  category: 测试有效性
+  severity: error
+  fix: manual
+- id: L2-TEST-EFFECT-002
+  stage: 测试
+  dimension: 测试有效性
+  title: CI 门禁
+  acceptance: 具备完善的 CI 门禁与代码质量治理规则及对应的流水线检查
+  criteria:
+  - id: C1
+    text: CI 门禁规则明确。
+    detector: L2-TEST-EFFECT-002-C1
+  - id: C2
+    text: 代码质量治理规则明确。
+    detector: L2-TEST-EFFECT-002-C2
+  - id: C3
+    text: 流水线执行与上述规则对应的检查。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 5
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 测试有效性
+  severity: error
+  fix: manual
+- id: L2-TEST-EFFECT-003
+  stage: 测试
+  dimension: 测试有效性
+  title: UT 测试覆盖率
+  acceptance: 具备完善的单元测试编写规范及对应的 CI、测试检查；支持 Go 与 Node.js/前端测试体系
+  criteria:
+  - id: C1
+    text: 有完善的单元测试编写规范，例如 Go 表驱动测试或 JavaScript/TypeScript 的 Jest、Vitest、Node Test 约定。
+    detector: L2-TEST-EFFECT-003-C1
+  - id: C2
+    text: CI 执行对应的单元测试检查。
+    detector: L2-TEST-EFFECT-003-C2
+  - id: C3
+    text: 测试检查能输出可判定的单元测试结果。
+    detector: L2-TEST-EFFECT-003-C3
+  weight: 5
+  detection_method: D
+  level: L2
+  required: false
+  category: 测试有效性
+  severity: error
+  fix: manual
+- id: L2-TEST-EFFECT-004
+  stage: 测试
+  dimension: 测试有效性
+  title: e2e 测试覆盖率
+  acceptance: 是否有集成测试或端到端测试
+  criteria:
+  - id: C1
+    text: 有集成测试或端到端测试。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 5
+  detection_method: D
+  level: L2
+  required: false
+  category: 测试有效性
+  severity: error
+  fix: manual
+- id: L2-TEST-EXEC-001
+  stage: 测试
+  dimension: 测试可执行性
+  title: 测试环境
+  acceptance: 测试环境说明文档或脚本；文档证据位置可由业务 profile 指定。
+  criteria:
+  - id: C1
+    text: 有测试环境说明文档。
+    detector: L2-TEST-EXEC-001-C1
+    evidence:
+      paths: [docs/environments/**/*.md, docs/environment/**/*.md, docs/enviroment/**/*.md]
+      document: true
+      environment: true
+      terms_any: [研发环境, 开发环境, 测试环境, environment, 本地测试, local testing]
+      plain_patterns:
+      - 测试环境|本地测试|test(?:ing)? environment|local testing
+      - 依赖|工具链|运行条件|前置条件|环境变量|临时目录|安装|依赖服务|prerequisite|requires? |dependencies|install |environment variable
+  - id: C2
+    text: 有测试环境准备或执行脚本。
+    detector: L2-TEST-EXEC-001-C2
+  weight: 5
+  detection_method: S
+  level: L2
+  required: false
+  category: 测试可执行性
+  severity: error
+  fix: manual
+- id: L2-TEST-EXEC-002
+  stage: 测试
+  dimension: 测试可执行性
+  title: 研发测试环境完整度
+  acceptance: 完备的研发环境和测试环境，确保版本质量验收可信
+  criteria:
+  - id: C1
+    text: 研发环境完备。
+    detector: deferred
+    todo_reason: 本项暂不检测；环境完整度与版本质量验收的判定口径待确认，不参与评分。
+    evidence:
+      paths: [docs/environments/**/*.md, docs/environment/**/*.md, docs/enviroment/**/*.md]
+      document: true
+      environment: true
+      terms_any: ['environment_type: development', 研发环境, 研发使用, 开发环境, development environment, dev environment, 本地开发, 开发准备, local development, development setup]
+      metadata_if_present: {environment_type: development}
+  - id: C2
+    text: 测试环境完备。
+    detector: deferred
+    todo_reason: 本项暂不检测；环境完整度与版本质量验收的判定口径待确认，不参与评分。
+    evidence:
+      paths: [docs/environments/**/*.md, docs/environment/**/*.md, docs/enviroment/**/*.md]
+      document: true
+      environment: true
+      terms_any: ['environment_type: testing', 测试环境, testing environment, test environment]
+      metadata_if_present: {environment_type: testing}
+  - id: C3
+    text: 版本质量验收结果可信。
+    detector: deferred
+    todo_reason: 本项暂不检测；环境完整度与版本质量验收的判定口径待确认，不参与评分。
+    evidence:
+      paths: [docs/**/*准出*评审*.md, docs/**/*准出*报告*.md, docs/**/*验收*报告*.md, docs/**/*质量*报告*.md, docs/**/*release*review*.md, docs/**/*release*report*.md, docs/**/*acceptance*report*.md]
+      document: true
+  weight: 5
+  detection_method: D
+  level: L2
+  required: false
+  category: 测试可执行性
+  severity: error
+  fix: manual
+- id: L2-RELEASE-AUTO-001
+  stage: 发布
+  dimension: 发布自动化
+  title: 发布自动化
+  acceptance: 是否有自动化的构建发布流水线，如基于 tag 触发的 CI/CD、GitOps、Spacex 变更模板
+  criteria:
+  - id: C1
+    text: 有自动化构建发布流水线。
+    detector: L2-RELEASE-AUTO-001-C1
+  - id: C2
+    text: 流水线通过明确触发机制执行，例如 tag、CI/CD、GitOps 或 Spacex 变更模板。
+    detector: L2-RELEASE-AUTO-001-C2
+  weight: 4
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 发布自动化
+  severity: error
+  fix: manual
+- id: L2-RELEASE-AUTO-002
+  stage: 发布
+  dimension: 发布自动化
+  title: 发布说明自动化
+  acceptance: 能通过工具生成变更日志或发布摘要，可按需运行，不要求自动发布。
+  criteria:
+  - id: C1
+    text: 有生成变更日志或发布摘要的命令或平台任务。
+    detector: L2-RELEASE-AUTO-002-C1
+    check_run_pattern: '^(?:\[[^]]+\]\s*)?(?:(?:generate|build)[ _-]+(?:release[ _-]?(?:notes|summary)|changelog)\b|生成(?:发布说明|变更日志|发布摘要))$'
+  weight: 1
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 发布自动化
+  severity: error
+  fix: manual
+- id: L2-RELEASE-AUTO-003
+  stage: 发布
+  dimension: 发布自动化
+  title: 版本约束
+  acceptance: 具备完善的版本与分支管理规范及对应的分支、Tag 检查
+  criteria:
+  - id: C1
+    text: 版本管理规范明确。
+    detector: L2-RELEASE-AUTO-003-C1
+  - id: C2
+    text: 分支管理规范明确。
+    detector: L2-RELEASE-AUTO-003-C2
+  - id: C3
+    text: 有与规范对应的分支和 Tag 检查。
+    detector: L2-RELEASE-AUTO-003-C3
+  weight: 3
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 发布自动化
+  severity: error
+  fix: manual
+- id: L2-RELEASE-GRAY-001
+  stage: 发布
+  dimension: 灰度与准出
+  title: 特性开关
+  acceptance: 版本发布通过特性开关控制逐步开放特性
+  criteria:
+  - id: C1
+    text: 版本发布通过特性开关控制特性开放。
+    detector: L2-RELEASE-GRAY-001-C1
+  - id: C2
+    text: 特性开关支持逐步开放特性。
+    detector: L2-RELEASE-GRAY-001-C2
+  weight: 3
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 灰度与准出
+  severity: error
+  fix: manual
+- id: L2-RELEASE-GRAY-002
+  stage: 发布
+  dimension: 灰度与准出
+  title: 渐进式发布
+  acceptance: 1. 变更计划从 ppe->小 region->大 region 2.region 内集群批次发布
+  criteria:
+  - id: C1
+    text: 变更计划按 PPE、小 Region、大 Region 的顺序渐进发布。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  - id: C2
+    text: Region 内按集群批次发布。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 4
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 灰度与准出
+  severity: error
+  fix: manual
+- id: L2-RELEASE-GRAY-003
+  stage: 发布
+  dimension: 灰度与准出
+  title: 准出评审报告
+  assessment_scope: supplementary
+  acceptance: 1. 交付特性列表 2。 测试报告 3。 交付件列表 4。 特性开关与操作指导 5。 特性、版本回滚策略与指导
+  criteria:
+  - id: C1
+    text: 准出评审报告包含交付特性列表。
+    detector: L2-RELEASE-GRAY-003-C1
+  - id: C2
+    text: 准出材料可定位对应版本的实际测试结果，允许引用仓库外测试平台或报告，不强制独立文件或固定模板。
+    detector: L2-RELEASE-GRAY-003-C2
+  - id: C3
+    text: 准出评审报告包含交付件列表。
+    detector: L2-RELEASE-GRAY-003-C3
+  - id: C4
+    text: 准出评审报告包含特性开关与操作指导。
+    detector: L2-RELEASE-GRAY-003-C4
+  - id: C5
+    text: 准出评审报告包含特性和版本回滚策略与指导。
+    detector: L2-RELEASE-GRAY-003-C5
+  weight: 3
+  detection_method: S
+  level: L2
+  required: false
+  category: 灰度与准出
+  severity: error
+  fix: manual
+- id: L2-OPS-OBS-001
+  stage: 运维
+  dimension: 可观测性
+  title: 日志规范
+  audit_detection:
+    retention_pattern: '(?m)^\s*(?:[-*]\s*)?(?:实际|配置)留存(?:时长|期限)?[：:\s]*([0-9]+(?:\.[0-9]+)?)\s*(?:个(?:自然)?)?月|^\s*(?:[-*]\s*)?configured retention[：:\s]*([0-9]+(?:\.[0-9]+)?)\s*months?'
+  acceptance: 通用研发日志规范覆盖脱敏与结构化；审计留存独立按适用的产品或组织政策核验，不对所有仓库统一规定六个月。未确认适用性或未取得证据时待核验，不视为能力缺失或通过。
+  criteria:
+  - id: C1
+    text: 先确认审计留存适用性；适用时按声明的实际政策阈值检查可读取配置，不适用时记录范围与依据。
+    conditional: true
+    assessment_scope: supplementary
+    detector: L2-OPS-OBS-001-C1
+  - id: C2
+    text: 有完善的研发日志规范，覆盖脱敏、结构化等要求，允许引用 common-library-ai。
+    detector: L2-OPS-OBS-001-C2
+  - id: C3
+    text: 有与日志规范对应的日志检查或评审机制。
+    detector: deferred
+    todo_reason: 标准文档 revision 582 将该细则标记为暂不检测。
+  weight: 4
+  detection_method: S/D
+  level: L2
+  required: false
+  category: 可观测性
+  severity: error
+  fix: manual
+- id: L3-BASE-CONTEXT-001
+  stage: 通用基础
+  dimension: 上下文文档
+  title: 文档更新与归档
+  acceptance: 有文档维护入口，并能定位自动化检查或明确维护时机与归档方式的协作规范。
+  guidance_evidence:
+    paths: [AGENTS.md, CONTRIBUTING.md, docs/**/AGENTS.md, docs/rules/**/*.md, docs/ops/**/*.md, skills/**/SKILL.md]
+    prose_only: true
+    exclude_blockquotes: true
+    criteria_patterns:
+      C2:
+      - 归档|归纳|archive
+      - 更新|改写|维护|update
+      - 交接|阶段完成|交付时|合并后|handoff|on merge|upon completion
+      - 文档|方案|document
+  criteria:
+  - id: C1
+    text: 仓库有可定位的文档维护或归档入口。
+    detector: repository-evidence
+    evidence:
+      paths: [AGENTS.md, skills/**/SKILL.md, .codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml]
+      terms_any: [archive, 归档, architecture]
+  - id: C2
+    text: 流水线配置归档或保鲜检查，或已有明确的文档维护与交接约定。
+    detector: repository-evidence
+    evidence:
+      paths: [.codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml]
+      terms_any: [archive, documentation, docs, 文档]
+  weight: 3
+  detection_method: S
+  level: L3
+  required: false
+  category: 上下文文档
+  severity: error
+  fix: manual
+- id: L3-BASE-CONTEXT-002
+  stage: 通用基础
+  dimension: 上下文文档
+  title: 文档结构 AI 易读，信息全面准确
+  acceptance: 文档使用 Front Matter 和树状结构，内容不重复；architecture、archive、active 与代码一致且无待确认内容。
+  criteria:
+  - id: C1
+    text: 正式知识文档使用 Front Matter 并按目录树管理。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/**/*.md]
+      terms_any: ['---', 'id:']
+  - id: C2
+    text: architecture、archive 和 active 内容一致且与代码一致，无待确认内容。
+    detector: deferred
+    todo_reason: 需要跨文档和代码语义抽样，revision 582 尚未定义可重复的自动判定口径。
+  weight: 4
+  detection_method: S
+  level: L3
+  required: false
+  category: 上下文文档
+  severity: error
+  fix: manual
+- id: L3-BASE-SKILL-001
+  stage: 通用基础
+  dimension: 规则与 Skill
+  title: 设计、编码、测试等环节的 Skills
+  acceptance: 产品或服务具备设计、编码、测试环节所需的可执行 Skill。
+  criteria:
+  - id: C1
+    text: 仓库提供覆盖设计、编码或测试流程的 Skill。
+    detector: repository-evidence
+    evidence:
+      paths: [skills/**/SKILL.md, .trae/skills/**/SKILL.md, .claude/skills/**/SKILL.md, .agents/skills/**/SKILL.md, .trae/rules/**/*.md]
+      terms_any: [设计, 编码, 测试, design, code, test]
+  weight: 3
+  detection_method: S
+  level: L3
+  required: false
+  category: 规则与 Skill
+  severity: error
+  fix: manual
+- id: L3-BASE-BOUNDARY-001
+  stage: 通用基础
+  dimension: Agent 边界
+  title: Agent 边界清晰，有标准升级流程
+  acceptance: AGENTS.md 或 rules 中有清晰的 Agent 操作红线、例外条件和越界审核流程；审核限于实际越界或明确的决策门禁，不因资料不足对所有任务增加 Owner 审批，已有同范围授权可复用。
+  criteria:
+  - id: C1
+    text: Agent 操作红线和例外条件已成文。
+    detector: repository-evidence
+    evidence:
+      paths: [AGENTS.md, docs/rules/**/*.md]
+      terms_any: [红线, 边界, 禁止, 不得, MUST NOT]
+  - id: C2
+    text: 必须越界时有明确审核或升级流程。
+    detector: repository-evidence
+    evidence:
+      paths: [AGENTS.md, docs/rules/**/*.md]
+      terms_any: [审核, 审批, 升级, Owner]
+  weight: 5
+  detection_method: S
+  level: L3
+  required: false
+  category: Agent 边界
+  severity: error
+  fix: manual
+- id: L3-REQ-MANAGED-001
+  stage: 需求
+  dimension: 需求纳管
+  title: 需求分析或验收有指导
+  acceptance: 复用需求理解、分析、评审或验收指导，允许通过测试设计说明需求输入和验收方式，不强制 PRD 或单独审批。
+  criteria:
+  - id: C1
+    text: 有需求分析、评审或验收指导。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/**/*.md, skills/**/SKILL.md, CONTRIBUTING.md, README.md, AGENTS.md]
+      affirmative: true
+      terms_any: [需求理解, 需求分析, 需求评审, 需求准出, 需求验收, 验收标准, 测试分析文档, PRD 评审, requirements analysis, acceptance criteria]
+  weight: 2
+  detection_method: S
+  level: L3
+  required: false
+  category: 需求纳管
+  severity: error
+  fix: manual
+- id: L3-REQ-MANAGED-002
+  stage: 需求
+  dimension: 需求纳管
+  title: 问题和工单可跟踪
+  acceptance: 问题可由仓库 Issue 或等价工作项系统跟踪，说明负责人、排期及进度。
+  guidance_evidence:
+    paths: [AGENTS.md, CONTRIBUTING.md, docs/**/AGENTS.md, docs/agents/**/*.md, docs/rules/**/*.md, docs/ops/**/*.md, skills/**/SKILL.md]
+    prose_only: true
+    exclude_blockquotes: true
+    criteria_patterns:
+      C1:
+      - 工单|缺陷|工作项|issue|ticket|meego|jira
+      - 负责人|经办人|owner|assignee
+      - 排期|截止|到期|deadline|due date|ddl
+      - 状态|进展|节点|status|progress
+  criteria:
+  - id: C1
+    text: 问题跟踪规范可定位负责人、排期和状态。
+    detector: repository-evidence
+    evidence:
+      paths: [.github/ISSUE_TEMPLATE/**, .gitlab/issue_templates/**, .codebase/issue_templates/**, docs/rules/**/*.md]
+      terms_all: [owner, ddl]
+  - id: C2
+    text: 平台上的实际 Issue 持续按模板纳管。
+    detector: deferred
+    todo_reason: 需要代码托管平台 Issue 数据，当前仓库扫描不调用外部平台。
+  weight: 2
+  detection_method: S
+  level: L3
+  required: false
+  category: 需求纳管
+  severity: error
+  fix: manual
+- id: L3-REQ-ACCEPTANCE-001
+  stage: 需求
+  dimension: 验收标准
+  title: 具备需求或方案撰写指导
+  acceptance: 仓库有 Spec 模板或等价撰写说明，按任务复杂度和风险选用；允许复用已有需求或方案，不要求每次行为变化新建 Spec 或增加审批。
+  guidance_evidence:
+    paths: [AGENTS.md, CONTRIBUTING.md, docs/**/AGENTS.md, docs/rules/**/*.md, docs/templates/**/*.md, docs/designs/**/*.md, docs/agents/**/*.md, templates/**/*.md, skills/**/SKILL.md]
+    prose_only: true
+    exclude_blockquotes: true
+    criteria_patterns:
+      C1:
+      - 方案|需求说明|设计文档|specification|design doc
+      - 目标|范围|scope|objective
+      - 验收|acceptance
+      - 模板|应包含|撰写|编写|更新|改写|template|must include
+  criteria:
+  - id: C1
+    text: 有 Spec 模板或包含目标、验收和编写要求的方案指南。
+    detector: repository-evidence
+    evidence:
+      paths: [skills/**/assets/**/*spec*, docs/**/*spec*, templates/**/*spec*]
+  weight: 2
+  detection_method: S
+  level: L3
+  required: false
+  category: 验收标准
+  severity: error
+  fix: manual
+- id: L3-DESIGN-API-001
+  stage: 设计
+  dimension: 接口与数据结构
+  title: API 接口以机器格式定义
+  acceptance: API 以 protobuf 或 thrift 定义，字段完整，接口代码、文档和 SDK 自动生成。
+  criteria:
+  - id: C1
+    text: 仓库存在 protobuf、thrift 或等价机器可读 API 契约。
+    detector: repository-evidence
+    evidence:
+      paths: ['**/*.proto', '**/*.thrift', '**/openapi*.yaml', '**/openapi*.yml', '**/openapi*.json', '**/swagger*.yaml', '**/swagger*.yml', '**/swagger*.json', '**/*.swagger.json']
+  - id: C2
+    text: 契约绑定代码、文档或 SDK 自动生成入口。
+    detector: repository-evidence
+    evidence:
+      paths: [Makefile, '**/*.mk', buf.gen.yaml, scripts/**, .codebase/**/*.yaml, .github/workflows/*.yml]
+      terms_any: [generate, codegen, buf generate, thrift, openapi-generator]
+  weight: 3
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 接口与数据结构
+  severity: error
+  fix: manual
+- id: L3-DESIGN-API-002
+  stage: 设计
+  dimension: 接口与数据结构
+  title: 数据库 Schema as Code
+  acceptance: 用标准化代码管理数据库 Schema，支持快速初始化验证环境和版本升级。
+  criteria:
+  - id: C1
+    text: SQL 文件或等价的 Schema、迁移文件由 Git 管理，不限目录。
+    detector: repository-evidence
+    evidence:
+      git_index_only: true
+      paths:
+      - '**/*.sql'
+      - '**/migrations/**'
+      - '**/schema.prisma'
+      - '**/alembic.ini'
+      - '**/liquibase*.xml'
+  - id: C2
+    text: 有数据库初始化或升级入口。
+    detector: repository-evidence
+    evidence:
+      paths: [Makefile, scripts/**, docker-compose*.yml, compose*.yaml, README.md, docs/**/*.md]
+      terms_any: [migrate, migration, schema, 数据库]
+  weight: 3
+  detection_method: S
+  level: L3
+  required: false
+  category: 接口与数据结构
+  severity: error
+  fix: manual
+- id: L3-DESIGN-API-003
+  stage: 设计
+  dimension: 接口与数据结构
+  title: 威胁模型
+  acceptance: 威胁模型说明保护对象、攻击入口、攻击类型和防范方式。
+  criteria:
+  - id: C1
+    text: docs 中有威胁模型文档。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/**/*threat*.md, docs/**/*security*.md, docs/**/*威胁*.md]
+  - id: C2
+    text: 威胁模型覆盖保护对象、攻击入口、攻击类型和防范方式。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/**/*threat*.md, docs/**/*security*.md, docs/**/*威胁*.md]
+      terms_all: [保护, 攻击, 防范]
+  weight: 3
+  detection_method: S
+  level: L3
+  required: false
+  category: 接口与数据结构
+  severity: error
+  fix: manual
+- id: L3-CODE-ENV-001
+  stage: 编码
+  dimension: 环境、构建与依赖
+  title: 无用依赖可识别、可清理
+  acceptance: 配置 depcheck、deptry、go mod tidy 或等价的未使用依赖检测。
+  criteria:
+  - id: C1
+    text: 构建或 CI 中配置未使用依赖检测。
+    detector: repository-evidence
+    evidence:
+      paths: [Makefile, pyproject.toml, package.json, .codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml]
+      terms_any: [depcheck, deptry, go mod tidy, unused depend]
+  weight: 1
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 环境、构建与依赖
+  severity: error
+  fix: manual
+- id: L3-CODE-ENV-002
+  stage: 编码
+  dimension: 环境、构建与依赖
+  title: 依赖引入规范及可靠性准入
+  acceptance: 外部服务依赖有引入规范、可靠性测试和准入检查，并使用熔断；无外部依赖时可不适用。
+  criteria:
+  - id: C1
+    text: 依赖引入、可靠性和准入要求已成文。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/rules/**/*.md, AGENTS.md]
+      terms_any: [依赖, dependency, 熔断, circuit breaker]
+  - id: C2
+    text: 外部服务调用实现熔断或等价保护；无外部依赖时记录不适用依据。
+    detector: repository-evidence
+    evidence:
+      paths: ['**/*.go', '**/*.py', '**/*.java', '**/*.kt', '**/*.ts', '**/*.js', docs/**/*.md]
+      terms_any: [gobreaker, resilience4j, circuit breaker, 熔断, 不适用]
+  weight: 3
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 环境、构建与依赖
+  severity: error
+  fix: manual
+- id: L4-CODE-ENV-001
+  stage: 编码
+  dimension: 环境、构建与依赖
+  title: 构建性能可跟踪
+  acceptance: 有构建缓存、构建耗时指标或构建性能监控，并有近 90 天运行数据。
+  criteria:
+  - id: C1
+    text: 构建缓存、耗时指标或性能监控已配置。
+    detector: repository-evidence
+    evidence:
+      paths: [.codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml, Makefile]
+      terms_any: [cache, duration, 构建耗时, build time]
+  - id: C2
+    text: 有近 90 天构建性能运行数据。
+    detector: deferred
+    todo_reason: L4 运行数据需要接入 CI 平台证据窗口，当前仓库扫描不调用外部平台。
+  weight: 2
+  detection_method: S/D
+  level: L4
+  required: false
+  category: 环境、构建与依赖
+  severity: error
+  fix: manual
+- id: L4-CODE-ENV-002
+  stage: 编码
+  dimension: 环境、构建与依赖
+  title: 依赖体积与引入成本受控
+  acceptance: 打包应用检测体积过大的依赖；非打包应用可不适用，并有近 90 天运行数据。
+  criteria:
+  - id: C1
+    text: 构建或 CI 配置依赖体积检查，或记录非打包应用的不适用依据。
+    detector: repository-evidence
+    evidence:
+      paths: [Makefile, package.json, pyproject.toml, .codebase/**/*.yaml, .github/workflows/*.yml, docs/**/*.md]
+      terms_any: [bundle size, dependency size, 依赖体积, 不适用]
+  - id: C2
+    text: 有近 90 天依赖体积运行数据。
+    detector: deferred
+    todo_reason: L4 运行数据需要接入构建平台证据窗口，当前仓库扫描不调用外部平台。
+  weight: 1
+  detection_method: S/D
+  level: L4
+  required: false
+  category: 环境、构建与依赖
+  severity: error
+  fix: manual
+- id: L4-CODE-ENV-003
+  stage: 编码
+  dimension: 环境、构建与依赖
+  title: 依赖安全治理与自动更新
+  acceptance: 严重安全漏洞依赖能在研发过程中自动检出并更新，并有近 90 天运行数据。
+  guidance_evidence:
+    paths: [AGENTS.md, SECURITY.md, docs/rules/**/*.md, docs/agents/**/*.md, docs/security/**/*.md, docs/ops/**/*.md, docs/operations/**/*.md, docs/policies/**/*.md]
+    prose_only: true
+    exclude_blockquotes: true
+    same_paragraph: true
+    criteria_patterns:
+      C1:
+      - '依赖|组件|dependencies|dependency'
+      - '自动(?:检测|发现|扫描|检出)[^。\n]{0,24}漏洞|漏洞自动(?:检测|扫描)|automatically (?:scans?|detects?)[^\n.]{0,48}vulnerabilit'
+      - '自动(?:创建|发起|生成|提交)[^。\n]{0,20}(?:升级|修复|更新)[^。\n]{0,12}(?:工单|请求|MR|PR)|automatically (?:opens?|creates?)[^\n.]{0,40}(?:update|fix|remediation) (?:tickets?|pull requests?|merge requests?|PRs?)\b'
+  criteria:
+  - id: C1
+    text: 支持自动更新配置、外部依赖安全治理声明、自动发现漏洞并生成修复请求的明确声明或平台提单记录。不要求自动合入。
+    detector: repository-evidence
+    accept_declaration: true
+    platform_patterns:
+    - '依赖(?:安全治理|漏洞治理|安全更新|漏洞自动更新|漏洞修复|自动更新)|dependency (?:security management|remediation|security updates?|updates?)'
+    - '(?:平台|中心|系统)[^。；;\n]{0,12}(?:负责|托管|统一执行|统一调度|统一管理|承担)|由[^。；;\n]{0,30}(?:平台|中心|系统)(?:统一)?(?:执行|管理|提供|处理|调度)|以[^。；;\n]{0,24}(?:平台|中心|系统)(?:记录|结果)?为准|(?:managed|handled|provided|run) by (?:the )?[^.;\n]{0,40}(?:platform|service)'
+    check_run_pattern: '^(?:依赖漏洞自动修复提单|依赖安全更新自动提单|(?:dependabot|renovate) security update (?:mr|pr) created)$'
+    evidence:
+      update_configs:
+        dependabot: [.github/dependabot.yml, .github/dependabot.yaml]
+        renovate: [renovate.json, renovate.json5, .renovaterc, .renovaterc.json, .renovaterc.json5, .github/renovate.json, .gitlab/renovate.json]
+      paths: [.codebase/**/*.yaml, .gitlab-ci.yml, .github/workflows/*.yml]
+      terms_any: [dependabot, renovate, vulnerability, 漏洞]
+  - id: C2
+    text: 有近 90 天自动检出和更新记录。
+    detector: deferred
+    todo_reason: L4 运行数据需要接入依赖治理平台证据窗口，当前仓库扫描不调用外部平台。
+  weight: 3
+  detection_method: S/D
+  level: L4
+  required: false
+  category: 环境、构建与依赖
+  severity: error
+  fix: manual
+- id: L3-CODE-STATIC-001
+  stage: 编码
+  dimension: 静态检查
+  title: 类型与接口契约可检查
+  acceptance: 按语言能力检查类型和接口，对高风险数据边界补充运行时校验或契约测试。
+  criteria:
+  - id: C1
+    text: 类型或接口契约检查已配置。
+    detector: repository-evidence
+    evidence:
+      paths: [Makefile, pyproject.toml, tsconfig.json, '**/*.proto', .codebase/**/*.yaml, .github/workflows/*.yml]
+      terms_any: [typecheck, mypy, pyright, tsc, protobuf, contract]
+  - id: C2
+    text: 高风险数据边界有运行时校验或契约测试。
+    detector: repository-evidence
+    evidence:
+      paths: ['**/*test*', '**/*schema*', '**/*.proto', docs/rules/**/*.md]
+      terms_any: [contract, schema, validate, 校验]
+  weight: 4
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+- id: L3-CODE-STATIC-002
+  stage: 编码
+  dimension: 静态检查
+  title: 圈复杂度检查
+  acceptance: 配置 gocyclo、radon、lizard、ESLint complexity、SonarQube 或等价复杂度分析。
+  criteria:
+  - id: C1
+    text: 构建或 CI 配置代码复杂度分析。
+    detector: repository-evidence
+    evidence:
+      paths: [Makefile, pyproject.toml, .golangci.yml, eslint.config.*, .eslintrc*, sonar-project.properties, .codebase/**/*.yaml, .github/workflows/*.yml]
+      terms_any: [gocyclo, cyclop, radon, lizard, complexity, sonar]
+  weight: 1
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+- id: L3-CODE-STATIC-003
+  stage: 编码
+  dimension: 静态检查
+  title: 大文件拦截
+  acceptance: 提交钩子或 CI 拦截大文件，或使用 Git LFS 管理。
+  criteria:
+  - id: C1
+    text: 仓库配置大文件拦截或 Git LFS。
+    detector: repository-evidence
+    evidence:
+      paths: [.pre-commit-config.yaml, .gitattributes, .codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml, .githooks/*, .husky/**]
+      terms_any: [check-added-large-files, filter=lfs, large file, 大文件, 二进制, 编译产物]
+  weight: 1
+  detection_method: S
+  level: L3
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+- id: L3-CODE-STATIC-004
+  stage: 编码
+  dimension: 静态检查
+  title: N+1 查询检测
+  acceptance: 数据库或 ORM 应用能检测 N+1 查询；不涉及数据库时可不适用。
+  criteria:
+  - id: C1
+    text: 仓库配置 N+1 检测，或记录不涉及数据库的不适用依据。
+    detector: repository-evidence
+    evidence:
+      paths: ['**/*test*', '**/*.go', '**/*.py', '**/*.rb', '**/*.java', docs/**/*.md]
+      terms_any: [N+1, nplusone, bullet, query count, 不涉及数据库]
+  weight: 2
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+- id: L3-CODE-STATIC-005
+  stage: 编码
+  dimension: 静态检查
+  title: 按改动路径和单文件提供定向检查与验证入口
+  acceptance: 可按改动文件或模块验证并覆盖依赖方；范围不明时扩大验证，直至覆盖实际影响，必要时使用仓库约定的完整检查。本地与 CI 按仓库分工执行；定向失败先定位原因，不自动触发全仓检查。
+  criteria:
+  - id: C1
+    text: Manifest、协作说明或 CI 的路径触发配置声明定向检查。
+    detector: repository-evidence
+    evidence:
+      paths: [engineering/manifest.yaml, .agentnative/manifest.yaml, AGENTS.md]
+      terms_any: [change_scopes, 定向检查, targeted]
+      path_scoped_ci: true
+  - id: C2
+    text: 影响范围不明确时回退到完整检查。
+    detector: repository-evidence
+    evidence:
+      paths: [engineering/manifest.yaml, .agentnative/manifest.yaml, AGENTS.md]
+      terms_any: [回退, 完整检查, full verification, required]
+  weight: 3
+  detection_method: S
+  level: L3
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+- id: L4-CODE-STATIC-001
+  stage: 编码
+  dimension: 静态检查
+  title: 无用代码检测
+  acceptance: 配置 vulture、knip、staticcheck 或等价未使用代码检测，并有近 90 天运行数据。
+  criteria:
+  - id: C1
+    text: 构建或 CI 配置未使用代码检测。
+    detector: repository-evidence
+    evidence:
+      paths: [Makefile, pyproject.toml, package.json, .golangci.yml, .codebase/**/*.yaml, .github/workflows/*.yml]
+      terms_any: [vulture, knip, staticcheck, unused]
+  - id: C2
+    text: 有近 90 天检测运行数据。
+    detector: deferred
+    todo_reason: L4 运行数据需要接入 CI 平台证据窗口，当前仓库扫描不调用外部平台。
+  weight: 1
+  detection_method: S/D
+  level: L4
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+- id: L4-CODE-STATIC-002
+  stage: 编码
+  dimension: 静态检查
+  title: 重复代码检测
+  acceptance: 配置 jscpd、PMD CPD、SonarQube 或等价重复代码检测，并有近 90 天运行数据。
+  criteria:
+  - id: C1
+    text: 构建或 CI 配置重复代码检测。
+    detector: repository-evidence
+    evidence:
+      paths: [Makefile, package.json, pom.xml, sonar-project.properties, .codebase/**/*.yaml, .github/workflows/*.yml]
+      terms_any: [jscpd, cpd, duplicate, sonar]
+      golangci_linter: dupl
+  - id: C2
+    text: 有近 90 天检测运行数据。
+    detector: deferred
+    todo_reason: L4 运行数据需要接入 CI 平台证据窗口，当前仓库扫描不调用外部平台。
+  weight: 1
+  detection_method: S/D
+  level: L4
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+- id: L4-CODE-STATIC-003
+  stage: 编码
+  dimension: 静态检查
+  title: 客户个人信息处理
+  acceptance: 具备客户个人信息防泄漏措施，并有近 90 天运行数据。
+  guidance_evidence:
+    paths: [AGENTS.md, SECURITY.md, docs/rules/**/*.md, docs/agents/**/*.md, docs/security/**/*.md, docs/ops/**/*.md, docs/operations/**/*.md, docs/policies/**/*.md]
+    prose_only: true
+    exclude_blockquotes: true
+    same_paragraph: true
+    criteria_patterns:
+      C1:
+      - '个人信息|个人数据|手机号|邮箱地址|身份证号|\bPII\b|personal data|email address|phone number'
+      - '脱敏|去标识化|匿名化|最小化采集|字段加密|访问控制|租户隔离|masking|redaction|pseudonymi[sz]ation|data minimization|access control'
+      - '自动检查|回归测试|单元测试|专项检查|防泄漏扫描|审计检查|automated checks?|regression tests?|unit tests?|leak scan'
+  criteria:
+  - id: C1
+    text: 客户个人信息识别、脱敏和防泄漏要求已成文并绑定检查，或当前提交有成功的个人信息防泄漏专项检查。
+    detector: repository-evidence
+    accept_declaration: true
+    check_run_pattern: '^(?:个人信息防?泄[漏露](?:检查|扫描|检测)|PII[ _-]+(?:leak|leakage)[ _-]+(?:scan|detection)|个人信息保护专项检查)$'
+    evidence:
+      paths: [.codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml]
+      terms_any: [个人信息, PII, 脱敏, privacy]
+      affirmative: true
+      go_signals:
+        path_terms: [redact, sanitiz, privacy, mask, evidence, sensitive, logging]
+        patterns:
+          redaction: '\b(?:mask|redact|sanitize)(?:value|field|data|text|secrets?|sensitive\w*|email|phone|mobile|nationalid|idcard|personaldata)\s*\('
+          personal_field: '\b(?:mask|redact|sanitize)(?:email|phone|mobile|nationalid|idcard|personaldata)\s*\('
+          output: '\.(?:infof?|warnf?|errorf?|WriteString|Encode)\s*\([^()\n]*\b(?:mask|redact|sanitize)(?:email|phone|mobile|nationalid|idcard|personaldata)\s*\('
+        observation: 发现输出前直接调用个人信息字段脱敏函数，未验证覆盖范围或运行效果。
+        hint: redaction
+        partial: 发现清洗或脱敏相关函数。请核对涉及的个人信息类别、保护措施和专项检查，凭据清洗不足以确认个人信息覆盖。
+  - id: C2
+    text: 有近 90 天防泄漏检查数据。
+    detector: deferred
+    todo_reason: L4 运行数据需要接入安全平台证据窗口，当前仓库扫描不调用外部平台。
+  weight: 4
+  detection_method: S
+  level: L4
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+- id: L4-CODE-STATIC-004
+  stage: 编码
+  dimension: 静态检查
+  title: 导出检查
+  acceptance: lint 或其他阶段配置导出检查，或使用 Go internal 包保护内部边界，并有近 90 天运行数据。
+  criteria:
+  - id: C1
+    text: 仓库配置导出边界检查或使用 Go internal 包。
+    detector: repository-evidence
+    evidence:
+      paths: [.golangci.yml, Makefile, .codebase/**/*.yaml, .github/workflows/*.yml]
+      terms_any: [revive, golint, exported]
+      go_internal: true
+  - id: C2
+    text: 有近 90 天导出检查运行数据。
+    detector: deferred
+    todo_reason: L4 运行数据需要接入 CI 平台证据窗口，且源标准仍待确认“导出检查”口径。
+  weight: 1
+  detection_method: S
+  level: L4
+  required: false
+  category: 静态检查
+  severity: error
+  fix: manual
+- id: L3-CODE-MERGE-001
+  stage: 编码
+  dimension: 合入与评审
+  title: 评审标准明确、意见可验证
+  acceptance: 能从评审规范、贡献指南或协作说明发现代码评审要求或复核方式。
+  criteria:
+  - id: C1
+    text: 仓库内评审规范文档声明评审规则。
+    detector: repository-evidence
+    evidence:
+      paths: [REVIEW.md, CONTRIBUTING.md, docs/**/*.md, .github/**/*.md]
+      affirmative: true
+      terms_any: [必须报告, 不要报告, blocking criteria, 阻塞标准, 评审标准, 代码评审, 复核要求, reviewer 复核, review criteria, code review]
+  weight: 3
+  detection_method: S
+  level: L3
+  required: false
+  category: 合入与评审
+  severity: error
+  fix: manual
+- id: L3-CODE-MERGE-002
+  stage: 编码
+  dimension: 合入与评审
+  title: 自动化 PR 评审
+  acceptance: AIME 或最近的 MR 有机器人 Review。
+  criteria:
+  - id: C1
+    text: 仓库或流水线声明自动化 Review 入口。
+    detector: repository-evidence
+    evidence:
+      paths: [.codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml, REVIEW.md, AGENTS.md]
+      terms_any: [AIME, robot review, 自动评审, code review]
+  - id: C2
+    text: 最近 MR 有机器人 Review 记录。
+    detector: deferred
+    todo_reason: 需要代码托管平台 MR 评论数据，当前仓库扫描不调用外部平台。
+  weight: 2
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 合入与评审
+  severity: error
+  fix: manual
+- id: L3-CODE-MERGE-003
+  stage: 编码
+  dimension: 合入与评审
+  title: 存在 MR 变更契约模板
+  acceptance: 复用仓库已有 MR 模板说明行为变化、范围、非目标、缺口和验证；语义已覆盖时不新增另一份模板。
+  criteria:
+  - id: C1
+    text: MR 或 PR 变更契约模板存在。
+    detector: repository-evidence
+    evidence:
+      paths: [.gitlab/merge_request_templates/**, .github/pull_request_template.md, .github/PULL_REQUEST_TEMPLATE/**, .codebase/pull_request_template.md, docs/merge_request_template.md]
+  - id: C2
+    text: 模板覆盖行为变化、范围、非目标、缺口和验证。
+    detector: repository-evidence
+    evidence:
+      paths: [.gitlab/merge_request_templates/**, .github/pull_request_template.md, .github/PULL_REQUEST_TEMPLATE/**, .codebase/pull_request_template.md, docs/merge_request_template.md]
+      terms_all: [范围, 验证]
+  weight: 2
+  detection_method: S
+  level: L3
+  required: false
+  category: 合入与评审
+  severity: error
+  fix: manual
+- id: L3-TEST-EFFECT-001
+  stage: 测试
+  dimension: 测试有效性
+  title: CI 检测耗时
+  acceptance: CI 检查在较短时间内完成，例如 6 至 8 分钟。
+  criteria:
+  - id: C1
+    text: CI 显式配置超时、启用耗时统计或有实际检查的起止时间。
+    measure_duration: true
+    check_run_pattern: '^(?!.*\boverview\b).*(?:\bCI\b|\[pipeline\]|\bmerge check\b|单元测试|集成测试|构建检查)'
+    detector: L3-TEST-EFFECT-001-C1
+  - id: C2
+    text: 实际 CI 耗时满足仓库阈值。
+    detector: deferred
+    todo_reason: 需明确仓库耗时目标和统计范围，单次检查用时与超时上限均不能证明整体达标。
+  weight: 2
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 测试有效性
+  severity: error
+  fix: manual
+- id: L3-TEST-EFFECT-002
+  stage: 测试
+  dimension: 测试有效性
+  title: 不稳定测试检测
+  acceptance: 有测试重试配置、反复执行或不稳定测试跟踪机制。
+  criteria:
+  - id: C1
+    text: 配置不稳定测试检测或跟踪机制。
+    detector: repository-evidence
+    evidence:
+      paths: [pyproject.toml, pytest.ini, package.json, Makefile, .codebase/**/*.yaml, .github/workflows/*.yml, docs/**/*.md]
+      terms_any: [rerun, flaky, repeat, 不稳定测试]
+  weight: 3
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 测试有效性
+  severity: error
+  fix: manual
+- id: L3-TEST-EFFECT-003
+  stage: 测试
+  dimension: 测试有效性
+  title: 测试隔离
+  acceptance: 测试彼此隔离，可并行或随机顺序执行。
+  criteria:
+  - id: C1
+    text: 测试配置支持并行、随机顺序或隔离环境。
+    detector: repository-evidence
+    evidence:
+      paths: [pyproject.toml, pytest.ini, package.json, Makefile, '**/*test*', .codebase/**/*.yaml, .github/workflows/*.yml]
+      terms_any: [xdist, random-order, parallel, shuffle, isolated, 隔离]
+  weight: 4
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 测试有效性
+  severity: error
+  fix: manual
+- id: L3-TEST-EFFECT-004
+  stage: 测试
+  dimension: 测试有效性
+  title: 安全审查和扫描
+  acceptance: 配置 CodeQL、SAST 或等价自动化安全扫描。
+  criteria:
+  - id: C1
+    text: CI 配置自动化安全扫描或有明确的源码安全扫描结果。
+    check_run_pattern: '^(?:\[[^]]+\]\s*)?(?:codeql|sast|semgrep|gosec|源代码安全扫描|源码安全扫描|静态安全扫描)(?:[ :/(-]+(?:scan|analy[sz]e|analysis|扫描|检查|检测|go|python|java)\)?)?$'
+    detector: repository-evidence
+    evidence:
+      ci_invocations_only: true
+      paths: [.codebase/**/*.yaml, .codebase/**/*.yml, .github/workflows/*.yml, .github/workflows/*.yaml, .gitlab-ci.yml, .circleci/config.yml]
+      terms_any: [codeql-action/analyze, codeql database analyze, SAST.gitlab-ci.yml, sast scan, security scan, 安全扫描, semgrep ci, semgrep scan, 'gosec ', sonar-scanner]
+      ci_golangci_linter: gosec
+  weight: 3
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 测试有效性
+  severity: error
+  fix: manual
+- id: L3-TEST-EFFECT-005
+  stage: 测试
+  dimension: 测试有效性
+  title: 技术债跟踪
+  acceptance: CI 或研发流程扫描 TODO 和 FIXME，持续跟踪闭环技术债。
+  criteria:
+  - id: C1
+    text: CI 或研发规则配置 TODO、FIXME 扫描和技术债跟踪。
+    detector: repository-evidence
+    evidence:
+      paths: [Makefile, .codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml, docs/rules/**/*.md]
+      terms_any: [TODO, FIXME, 技术债, debt]
+  weight: 1
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 测试有效性
+  severity: error
+  fix: manual
+- id: L4-TEST-EFFECT-001
+  stage: 测试
+  dimension: 测试有效性
+  title: 动态安全扫描
+  acceptance: 服务和接口执行 DAST，并有近 90 天运行数据。
+  dynamic_detection:
+    scanners:
+    - command: 'zap-(?:baseline|full-scan|api-scan)(?:\.py)?'
+      target_options: [-t]
+  guidance_evidence:
+    paths: [AGENTS.md, SECURITY.md, docs/rules/**/*.md, docs/agents/**/*.md, docs/security/**/*.md, docs/ops/**/*.md, docs/operations/**/*.md, docs/policies/**/*.md]
+    prose_only: true
+    exclude_blockquotes: true
+    same_paragraph: true
+    criteria_patterns:
+      C1:
+      - '\bDAST\b|动态应用安全(?:测试|扫描|检测)|dynamic application security (?:testing|scan)'
+      - '已接入|已启用|由[^。\n]{1,48}(?:平台|中心|服务)[^。\n]{0,12}(?:托管|执行|调度|扫描)|(?:managed|provided|run|performed) by|is enabled'
+      - '(?:覆盖|针对|扫描范围|扫描对象)[^。\n]{0,48}(?:服务|接口|应用|网站|API|端点)|(?:covers?|targets?|scope)[^\n.]{0,48}(?:services?|applications?|endpoints?|apis?)\b'
+  criteria:
+  - id: C1
+    text: 可由扫描配置、明确扫描职责或记录归属的托管声明或当前提交的成功专项检查证明静态入口。
+    detector: L4-TEST-EFFECT-001-C1
+    accept_declaration: true
+    platform_patterns:
+    - '\bDAST\b|动态(?:应用)?安全(?:测试|扫描|检测)|dynamic application security (?:testing|scan)'
+    - '(?:平台|中心|系统)[^。；;\n]{0,12}(?:负责|托管|统一执行|统一调度|统一管理|承担)|由[^。；;\n]{0,30}(?:平台|中心|系统)(?:统一)?(?:执行|管理|提供|处理|调度)|(?:记录|结果|报告)[^。；;\n]{0,80}以[^。；;\n]{0,24}(?:平台|中心|系统)(?:记录|结果)?为准|(?:managed|handled|provided|run) by (?:the )?[^.;\n]{0,40}(?:platform|service)'
+    check_run_pattern: '^(?:DAST[ _-]+(?:scan|test)|dynamic application security (?:test|scan|testing)|动态应用安全(?:扫描|测试)|应用动态安全(?:扫描|测试)|动态应用安全检测)$'
+    evidence:
+      paths: [.codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml, Makefile]
+      terms_any: [DAST, ZAP, dynamic security, 动态安全]
+  - id: C2
+    text: 有近 90 天 DAST 运行数据。
+    detector: deferred
+    todo_reason: L4 运行数据需要接入安全平台证据窗口，当前仓库扫描不调用外部平台。
+  weight: 2
+  detection_method: S/D
+  level: L4
+  required: false
+  category: 测试有效性
+  severity: error
+  fix: manual
+- id: L3-TEST-EXEC-001
+  stage: 测试
+  dimension: 测试可执行性
+  title: UT 测试指导落地性
+  acceptance: 单元测试能按文档命令在本地运行。
+  criteria:
+  - id: C1
+    text: 文档提供本地单元测试命令。
+    detector: repository-evidence
+    evidence:
+      paths: [README.md, AGENTS.md, docs/**/*.md]
+      terms_any: [make test, go test, pytest, npm test, 单元测试]
+  - id: C2
+    text: 单元测试命令在干净环境实际运行成功。
+    detector: deferred
+    todo_reason: 需要执行仓库测试命令；普通 scan 保持只读且不把历史结果当作当前执行证据。
+  weight: 1
+  detection_method: D
+  level: L3
+  required: false
+  category: 测试可执行性
+  severity: error
+  fix: manual
+- id: L3-TEST-EXEC-002
+  stage: 测试
+  dimension: 测试可执行性
+  title: 环境可运行性
+  acceptance: 本地依赖服务可按文档一键启动，或有有效 mock/stub；一期检测文档自洽度。
+  criteria:
+  - id: C1
+    text: 文档说明依赖服务一键启动或 mock、stub 方案。
+    detector: repository-evidence
+    evidence:
+      paths: [README.md, AGENTS.md, docs/environments/**/*.md, docker-compose*.yml, compose*.yaml]
+      terms_any: [mock, stub, docker compose, make bootstrap, 一键启动]
+  weight: 3
+  detection_method: D
+  level: L3
+  required: false
+  category: 测试可执行性
+  severity: error
+  fix: manual
+- id: L3-RELEASE-AUTO-001
+  stage: 发布
+  dimension: 发布自动化
+  title: 发布准出约束
+  acceptance: 有缺陷管理、发布质量标准、质量检查和发布准入机制。
+  criteria:
+  - id: C1
+    text: 发布质量和缺陷准出规则已成文。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/rules/**/*.md, AGENTS.md, README.md]
+      terms_any: [发布准出, 发布质量, release gate, 缺陷]
+  - id: C2
+    text: 流水线绑定发布质量检查和准入机制。
+    detector: repository-evidence
+    evidence:
+      paths: [.codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml]
+      terms_any: [release, deploy, 发布, 准出]
+  weight: 4
+  detection_method: S
+  level: L3
+  required: false
+  category: 发布自动化
+  severity: error
+  fix: manual
+- id: L3-RELEASE-AUTO-002
+  stage: 发布
+  dimension: 发布自动化
+  title: 开源版本项目检查
+  acceptance: 落实对外开源或发包规范及审批、脱敏和发布检查。
+  criteria:
+  - id: C1
+    text: 对外开源或发包规范与适用范围已成文。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/rules/**/*.md, LICENSE*, CONTRIBUTING.md, AGENTS.md]
+      terms_any: [开源, open source, 发包, package publish, 不适用]
+  - id: C2
+    text: 审批、脱敏和发布检查已绑定流水线或操作入口。
+    detector: repository-evidence
+    evidence:
+      paths: [.codebase/**/*.yaml, .github/workflows/*.yml, .gitlab-ci.yml, docs/rules/**/*.md]
+      terms_any: [审批, 脱敏, publish, release]
+  weight: 2
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 发布自动化
+  severity: error
+  fix: manual
+- id: L3-RELEASE-ROLLBACK-001
+  stage: 发布
+  dimension: 回滚
+  title: 回滚自动化
+  acceptance: 白屏化自动回滚。
+  criteria:
+  - id: C1
+    text: 自动回滚能力可重复验证。
+    detector: deferred
+    todo_reason: 标准 revision 582 明确标注“暂不检测”。
+  weight: 4
+  detection_method: D
+  level: L3
+  required: false
+  category: 回滚
+  severity: error
+  fix: manual
+- id: L3-OPS-OBS-001
+  stage: 运维
+  dimension: 可观测性
+  title: 分布式追踪
+  acceptance: 支持 Trace 问题上下文。
+  criteria:
+  - id: C1
+    text: 代码或配置接入分布式追踪。
+    detector: repository-evidence
+    evidence:
+      paths: ['**/*.go', '**/*.py', '**/*.java', '**/*.ts', '**/*.yaml', '**/*.yml']
+      terms_any: [OpenTelemetry, opentracing, trace_id, traceparent]
+  weight: 3
+  detection_method: S
+  level: L3
+  required: false
+  category: 可观测性
+  severity: error
+  fix: manual
+- id: L3-OPS-OBS-002
+  stage: 运维
+  dimension: 可观测性
+  title: 错误跟踪
+  acceptance: 错误携带明确上下文并支持快速定位。
+  criteria:
+  - id: C1
+    text: 错误跟踪配置或实现携带定位上下文。
+    detector: repository-evidence
+    evidence:
+      paths: ['**/*.go', '**/*.py', '**/*.java', '**/*.ts', '**/*.yaml', docs/**/*.md]
+      terms_any: [Sentry, error context, request_id, trace_id, 错误上下文]
+  weight: 3
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 可观测性
+  severity: error
+  fix: manual
+- id: L3-OPS-OBS-003
+  stage: 运维
+  dimension: 可观测性
+  title: 性能分析
+  acceptance: 能通过 profiling、Rhino 或等价工具完成性能分析。
+  criteria:
+  - id: C1
+    text: 仓库提供性能分析配置、入口或指导。
+    detector: repository-evidence
+    evidence:
+      paths: [Makefile, README.md, docs/**/*.md, '**/*.go', '**/*.py']
+      terms_any: [pprof, profiling, profiler, Rhino, 性能分析]
+  weight: 2
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 可观测性
+  severity: error
+  fix: manual
+- id: L3-OPS-OBS-004
+  stage: 运维
+  dimension: 可观测性
+  title: 告警配置
+  acceptance: 服务、数据库、宿主机和 API 等关键对象有告警。
+  criteria:
+  - id: C1
+    text: 仓库存在告警规则或平台配置声明。
+    detector: repository-evidence
+    evidence:
+      paths: ['**/*alert*.yaml', '**/*alert*.yml', '**/*alarm*.yaml', '**/*alarm*.yml', docs/ops/**/*.md]
+      prometheus_alert_rules: true
+  - id: C2
+    text: 告警在运行平台实际生效。
+    detector: deferred
+    todo_reason: 需要监控平台配置和触发数据，当前仓库扫描不调用外部平台。
+  weight: 3
+  detection_method: D
+  level: L3
+  required: false
+  category: 可观测性
+  severity: error
+  fix: manual
+- id: L3-OPS-OBS-005
+  stage: 运维
+  dimension: 可观测性
+  title: 可观测性
+  acceptance: 服务有监控看板和埋点，例如 Grafana、Datadog 或 Metrics。
+  criteria:
+  - id: C1
+    text: 仓库存在监控看板、指标或埋点配置。
+    detector: repository-evidence
+    evidence:
+      paths: ['**/*grafana*', '**/*dashboard*', '**/*metric*', docs/ops/**/*.md, '**/*.yaml', '**/*.yml']
+      terms_any: [Grafana, Datadog, metrics, dashboard, 监控看板]
+  - id: C2
+    text: 监控看板在运行平台可用。
+    detector: deferred
+    todo_reason: 需要监控平台实际状态，当前仓库扫描不调用外部平台。
+  weight: 2
+  detection_method: D
+  level: L3
+  required: false
+  category: 可观测性
+  severity: error
+  fix: manual
+- id: L3-OPS-OBS-006
+  stage: 运维
+  dimension: 可观测性
+  title: 指标采集
+  acceptance: 服务有指标或遥测埋点。
+  criteria:
+  - id: C1
+    text: 代码或配置接入指标、遥测采集。
+    detector: repository-evidence
+    evidence:
+      paths: ['**/*.go', '**/*.py', '**/*.java', '**/*.ts', '**/*.yaml', '**/*.yml']
+      terms_any: [OpenTelemetry, prometheus, metrics, telemetry]
+  weight: 2
+  detection_method: S/D
+  level: L3
+  required: false
+  category: 可观测性
+  severity: error
+  fix: manual
+- id: L3-OPS-INCIDENT-001
+  stage: 运维
+  dimension: 故障处置
+  title: 运维与故障处理说明
+  acceptance: 已有文档说明运维或故障处理方式，允许复用设计中的降级和恢复说明。
+  criteria:
+  - id: C1
+    text: 可发现实际的运维操作或线上故障处理说明。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/**/*.md]
+      affirmative: true
+      terms_any: [运维, runbook, 事故, 值班, SOP, 故障处理, 故障时, 故障期间, incident response]
+  - id: C2
+    text: 有线上故障排查、应急止血、降级或服务恢复说明。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/**/*.md]
+      affirmative: true
+      terms_any: [事故响应, 应急处理, incident response, SOP, 故障处理, 故障恢复, 故障排查, 降级策略, 降级行为, failover, recovery procedure]
+  weight: 3
+  detection_method: S
+  level: L3
+  required: false
+  category: 故障处置
+  severity: error
+  fix: manual
+- id: L3-OPS-FEEDBACK-001
+  stage: 运维
+  dimension: 问题回流
+  title: 代码质量治理
+  acceptance: 能发现代码质量检查或持续改进方式，月度核验和整改记录单独披露。
+  criteria:
+  - id: C1
+    text: 有代码质量检查入口或持续改进说明。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/**/*.md, README.md, AGENTS.md, CONTRIBUTING.md]
+      affirmative: true
+      terms_any: [代码质量检查, 质量治理, 质量门禁, 静态检查, 持续改进, make lint, golangci-lint, quality governance, quality gate, lint check]
+  - id: C2
+    text: 有实际月度核验和整改跟踪数据。
+    detector: deferred
+    todo_reason: 需要质量平台或任务系统数据，当前仓库扫描不调用外部平台。
+  weight: 2
+  detection_method: D
+  level: L3
+  required: false
+  category: 问题回流
+  severity: error
+  fix: manual
+- id: L4-OPS-FEEDBACK-001
+  stage: 运维
+  dimension: 问题回流
+  title: 失效开关检测
+  acceptance: 工具发现过期或未使用开关，启用开关有生命周期，并有近 90 天运行数据。
+  guidance_evidence:
+    paths: [AGENTS.md, SECURITY.md, docs/rules/**/*.md, docs/agents/**/*.md, docs/security/**/*.md, docs/ops/**/*.md, docs/operations/**/*.md, docs/policies/**/*.md]
+    prose_only: true
+    exclude_blockquotes: true
+    same_paragraph: true
+    criteria_patterns:
+      C1:
+      - '配置开关|开关配置|功能开关|特性开关|灰度开关|实验开关|临时开关|(?:失效|过期|废弃)配置|feature[ _-]?(?:flag|toggle|switch)'
+      - '检查|检测|核对|复核|排查|识别|发现|扫描|标记|提醒|清理|check|review|identify|scan|detect|cleanup'
+      - '过期|失效|废弃|未使用|未引用|无引用|stale|unused|expired|obsolete|unreferenced'
+  criteria:
+  - id: C1
+    text: 提供失效开关复核指引或仓库、平台上的检测入口。指引按声明计，不证明实际执行。
+    accept_declaration: true
+    check_run_pattern: '^(?:特性开关生命周期与过期检测|未使用开关及到期检查|feature[ _-]+(?:flag|toggle|switch)[ _-]+(?:expiry|expiration)[ _-]+(?:check|scan))$'
+    detector: repository-evidence
+    evidence:
+      paths: ['**/*feature*flag*', .codebase/**/*.yaml, .github/workflows/*.yml]
+      terms_any: [feature flag, 特性开关, lifecycle, 生命周期]
+      affirmative: true
+      go_signals:
+        path_terms: [feature, flag, toggle, switch]
+        patterns:
+          switch: '\bfeature_?(?:flag|toggle|switch)s?\b'
+          detection: '\b(?:detect|find|list|check|scan)(?:stale|expired|unused)(?:feature)?(?:flags|switches|toggles)\s*\('
+          lifecycle: '\b(?:expires_?at|expiry_?date|remove_?after|sunset_?at)\b'
+        observation: 发现特性开关、过期或未使用检测入口和生命周期字段，未验证运行记录。
+        hint: switch
+        partial: 发现开关实现。临时开关需核对清理期限和失效检测；若仅有长期配置，请核实适用性及平台治理记录。
+  - id: C2
+    text: 有近 90 天失效开关检测数据。
+    detector: deferred
+    todo_reason: L4 运行数据需要接入开关治理平台证据窗口，当前仓库扫描不调用外部平台。
+  weight: 1
+  detection_method: S
+  level: L4
+  required: false
+  category: 问题回流
+  severity: error
+  fix: manual
+- id: L4-OPS-FEEDBACK-002
+  stage: 运维
+  dimension: 问题回流
+  title: 产品分析埋点
+  acceptance: 接入产品分析度量和大盘，重点特性有交付价值跟进机制，并有近 90 天运行数据。
+  criteria:
+  - id: C1
+    text: 产品分析度量、大盘和重点特性交付价值机制已配置或成文，业务操作结果与耗时的事件上报可作为静态埋点证据。
+    detector: repository-evidence
+    evidence:
+      paths: [docs/ops/**/*.md, docs/rules/**/*.md, '**/*analytics*', '**/*metric*']
+      terms_any: [产品分析, analytics, 交付价值, dashboard]
+      go_signals:
+        path_terms: [metric, analytics, telemetry, event, report]
+        patterns:
+          operation: '\b(?:action|operation|event_?name|feature_?name)\b'
+          outcome: '\b(?:is_?success|succeeded|outcome|result_?code)\b'
+          measurement: '\b(?:duration|latency|cost_?time|elapsed)(?:_?m?s)?\b'
+          payload: '\b(?:json\.Marshal|(?:encode|marshal|build|gen)\w{0,32}(?:event|message|msg|payload)\w*)\s*\('
+          delivery: '\.(?:SendMessages?|Publish|Produce|TrackEvent|EmitEvent)\s*\('
+        observation: 发现业务操作、结果和耗时的事件编码及发送入口。仅确认静态埋点，大盘、交付效果跟踪与运行数据需另行核验。
+  - id: C2
+    text: 有近 90 天产品分析和价值跟进数据。
+    detector: deferred
+    todo_reason: L4 运行数据需要接入产品分析平台证据窗口，当前仓库扫描不调用外部平台。
+  weight: 1
+  detection_method: D
+  level: L4
+  required: false
+  category: 问题回流
+  severity: error
+  fix: manual
+document_types:
+  requirement:
+    object_kind: requirement
+    purpose: 新增或改变外部可观察行为；先查已有需求，优先补充已有对象。
+    triggers:
+    - 需求
+    - 功能
+    - 行为
+    - requirement
+    - feature
+    sections:
+    - key: primary
+      title: 预期行为
+      aliases:
+      - 行为
+      - behavior
+      - expected behavior
+      question: 谁在什么条件下得到什么可观察结果？
+    - key: acceptance
+      title: 验收条件
+      aliases:
+      - 验收标准
+      - acceptance
+      - acceptance criteria
+      question: 前置条件、操作与可判定结果是什么？可提供多条 AC。
+    - key: non_goal
+      title: 非目标
+      aliases:
+      - 不做什么
+      - non-goals
+      - non goals
+      question: 本次明确不做什么？
+    review:
+    - 验收条件可独立判定且覆盖关键异常与边界
+    - 行为与验收一致且不把方案冒充需求
+    - 明确约束与契约正本
+  decision:
+    object_kind: adr
+    purpose: 记录重要技术选择及其理由；普通实现细节不必单独建 ADR。
+    triggers:
+    - 决策
+    - 选型
+    - 取舍
+    - decision
+    - adr
+    sections:
+    - key: primary
+      title: 背景
+      aliases:
+      - context
+      question: 什么问题或约束要求现在做决定？
+    - key: decision
+      title: 决策
+      aliases:
+      - decision
+      question: 选择哪个方案及其理由？
+    - key: alternatives
+      title: 考虑过的方案
+      aliases:
+      - alternatives
+      question: 比较过哪些替代方案及优缺点？
+    - key: consequences
+      title: 后果
+      aliases:
+      - 后果与迁移
+      - consequences
+      question: 主要后果、风险和迁移安排是什么？
+    review:
+    - 替代方案真实且具有比较依据
+    - 选择与约束一致
+    - 后果和关联需求可追溯
+  policy:
+    object_kind: policy
+    purpose: 定义需要反复执行的约束及执行方式。
+    triggers:
+    - 规则
+    - 约束
+    - policy
+    - 规范
+    sections:
+    - key: primary
+      title: 规则
+      aliases:
+      - rule
+      question: 一句话说明可判定规则。
+    - key: rationale
+      title: 理由
+      aliases:
+      - 背景
+      - rationale
+      - why
+      question: 为什么需要该规则？
+    review:
+    - 范围明确且可执行
+    - 人工规则有评审角色与检查点或自动规则有真实命令
+    - 与现有规则及能力声明无冲突
+  design:
+    directory: docs/workitems/active
+    purpose: 为复杂实现提供可执行设计并引用需求和 ADR。
+    triggers:
+    - 设计
+    - 接口
+    - 数据模型
+    - design
+    - architecture
+    - api
+    - grpc
+    - webhook
+    sections:
+    - key: goal
+      title: 目标与背景
+      aliases:
+      - goals
+      - context
+      question: 解决哪个需求，哪些范围不做？
+    - key: approach
+      title: 方案
+      aliases:
+      - approach
+      question: 模块、流程与失败处理如何变化？
+    - key: interfaces
+      title: 接口与数据
+      aliases:
+      - interfaces and data
+      question: 接口和数据如何变化，契约正本在哪里？
+    - key: risks
+      title: 取舍与风险
+      aliases:
+      - tradeoffs and risks
+      question: 哪些取舍和兼容性风险需要评审？
+    - key: verification
+      title: 验证计划
+      aliases:
+      - verification plan
+      question: 用哪些测试或评审覆盖关联需求？
+    review:
+    - 能支持实施且与需求一致
+    - 兼容性与失败路径清楚
+    - 验证计划覆盖变更范围
+  runbook:
+    directory: docs/ops
+    purpose: 帮助操作者安全执行部署、运维与恢复任务。
+    triggers:
+    - 上线
+    - 部署
+    - 运维
+    - runbook
+    - deploy
+    sections:
+    - key: scope
+      title: 适用范围
+      aliases:
+      - scope
+      question: 哪个环境和任务适用，何时不能执行？
+    - key: prerequisites
+      title: 前置条件
+      aliases:
+      - prerequisites
+      question: 所需权限、工具和前置检查是什么？
+    - key: steps
+      title: 操作步骤
+      aliases:
+      - steps
+      question: 按什么顺序操作，各步预期结果和停止条件是什么？
+    - key: recovery
+      title: 验证与回滚
+      aliases:
+      - verification and rollback
+      question: 如何确认成功，失败时如何恢复并复验？
+    - key: escalation
+      title: 故障升级
+      aliases:
+      - escalation
+      question: 何时停止并联系哪个负责角色？
+    review:
+    - 步骤可执行且有预期结果与停止条件
+    - 恢复路径适用并能复验
+    - 权限与升级角色明确
+  guide:
+    directory: docs/rules
+    purpose: 给特定读者提供最短成功路径。
+    triggers:
+    - 指南
+    - 教程
+    - 入门
+    - guide
+    - tutorial
+    sections:
+    - key: audience
+      title: 目标读者
+      aliases:
+      - audience
+      question: 谁读这份指南，最终能完成什么？
+    - key: prerequisites
+      title: 前置条件
+      aliases:
+      - prerequisites
+      question: 读者需要哪些环境、权限和知识？
+    - key: steps
+      title: 操作步骤
+      aliases:
+      - steps
+      question: 最短成功路径及每步结果是什么？
+    - key: example
+      title: 示例
+      aliases:
+      - example
+      - examples
+      question: 提供一个输入和输出对应的具体示例。
+    - key: limits
+      title: 限制与下一步
+      aliases:
+      - limitations and next steps
+      question: 适用限制与下一步入口在哪里？
+    review:
+    - 读者能够照做完成任务
+    - 示例与正文和当前命令一致
+    - 适用限制明确
+  troubleshooting:
+    directory: docs/ops
+    purpose: 根据观察结果定位故障并恢复。
+    triggers:
+    - 排障
+    - 故障
+    - troubleshooting
+    - incident
+    sections:
+    - key: symptoms
+      title: 现象
+      aliases:
+      - symptoms
+      question: 用户或监控看到什么信号？
+    - key: impact
+      title: 影响范围
+      aliases:
+      - impact
+      question: 影响什么，哪些情况不适用？
+    - key: diagnosis
+      title: 诊断步骤
+      aliases:
+      - diagnosis
+      question: 如何根据各步观察结果选择下一步？
+    - key: recovery
+      title: 解决与恢复
+      aliases:
+      - resolution and recovery
+      question: 如何恢复并验证故障消失？
+    - key: prevention
+      title: 预防与限制
+      aliases:
+      - prevention and limitations
+      question: 如何预防，何时升级给负责角色？
+    review:
+    - 诊断具有基于信号的分支
+    - 恢复后能复验
+    - 避免将单一现象等同唯一原因
+document_conditions:
+  retrospective:
+    applies_to:
+    - troubleshooting
+    triggers:
+    - 复盘
+    - retrospective
+    title: 复盘与规则改进
+    question: 已观察事实、版本与时间线、已证实原因和未证实假设分别是什么？将哪项问题转成负例、设计问题或规则，谁负责、如何验证、何时复查误报与维护成本？
+    review:
+    - 复盘结论引用真实现象和版本，假设不冒充原因，恢复成功有实际证据
+    - 改进项关联测试或规则候选、责任人与验收方法，未自动批准规则，未用小样本宣称效率提升
+  api:
+    applies_to:
+    - design
+    triggers:
+    - api
+    - 接口
+    - grpc
+    - webhook
+    title: API 设计
+    sections:
+    - key: api_resources
+      title: API 场景与资源
+      aliases:
+      - api scenarios and resources
+      question: 谁调用什么能力，资源关系、ID 作用域、生命周期、状态迁移和跨接口不变量是什么？
+    - key: api_operations
+      title: API 操作与字段
+      aliases:
+      - api operations and fields
+      question: 逐操作说明名称、协议路由、请求响应、类型、必填、默认值、范围、枚举、条件必填与公开性；创建和更新的校验有何区别？字段正本在哪里？
+    - key: api_failures
+      title: API 错误与重试
+      aliases:
+      - api errors and retries
+      question: 每类失败的状态码、业务码、可重试性和恢复方式是什么？幂等键作用域、有效期、同键不同参数、并发重复请求和响应丢失如何处理？
+    - key: api_updates
+      title: API 更新与并发
+      aliases:
+      - api updates and concurrency
+      question: 更新是替换还是合并，嵌套对象、数组、null、空值和删除如何区分？乐观锁与冲突处理是什么？配置版本固定和即时安全策略如何共存？
+    - key: api_access
+      title: API 权限与数据边界
+      aliases:
+      - api access and data boundaries
+      question: 每个操作允许哪些身份、租户、项目和资源范围？管控面与数据面如何鉴权，敏感字段、日志审计和未授权路径如何处理？
+    - key: api_evolution
+      title: API 分页与演进
+      aliases:
+      - api pagination and evolution
+      question: 列表排序、游标与过滤绑定、有效期、并发变更下的重复遗漏语义是什么？字段和枚举如何兼容演进，涉及哪些调用方、迁移窗口和回滚限制？
+    - key: api_contract
+      title: API 契约与验收
+      aliases:
+      - api contract and acceptance
+      question: 引用已有契约正本及其版本、网关公共规范；关联需求验收、完整请求响应示例、正反例测试、契约校验和兼容性检查入口；哪些尚未验证？
+    review:
+    - API 资源关系、状态迁移和操作前置条件一致，跨接口不变量及不适用项有依据
+    - API 字段约束与契约和示例一致，创建与更新分别校验，条件必填、公开性和未知字段策略明确
+    - API 失败覆盖权限、参数、状态、配额和并发，幂等及响应丢失后的恢复语义可判定
+    - API 更新明确缺省、null、空值、数组和嵌套合并，版本固定与即时策略无隐含冲突
+    - API 每个操作的身份和资源授权边界可验证，敏感字段与审计不泄露凭证
+    - API 分页一致性及兼容演进对调用方的影响明确，共享网关约定有版本化引用
+    - API 验收关联真实契约与正反例，静态检查、语义评审和实现验证结论分别表达
+  async:
+    applies_to:
+    - design
+    triggers:
+    - 异步
+    - 租约
+    - worker
+    - async
+    - lease
+    title: 异步与租约
+    question: 异步操作如何查询终态、超时、取消和恢复？租约续租、到期、回收、epoch 防护与迟到写入如何处理？重调度的副作用去重由谁负责？不涉及租约时说明依据。
+    review:
+    - 异步状态机覆盖超时、取消、完成竞态、重复请求与终态查询；返回成功不混同执行完成
+    - 租约到期与回收窗口、旧持有者写入拒绝及副作用幂等分别定义，未把结果去重等同于执行恰好一次
+  credentials:
+    applies_to:
+    - design
+    triggers:
+    - 凭证
+    - 激活码
+    - credential
+    - activation
+    - oidc
+    title: 凭证生命周期
+    question: 凭证用途、作用域、注册次数与并发扣减、有效期、明文返回、丢失恢复、轮换和吊销如何定义？存量连接与运行任务何时受影响？
+    review:
+    - 凭证的一次性或多次注册语义一致，并发额度及创建响应丢失有处理约定
+    - 过期、吊销与轮换覆盖已建立连接及运行任务，身份权限不因旧版本配置隐式延续
+  streaming:
+    applies_to:
+    - design
+    triggers:
+    - 流式
+    - 长连接
+    - 长轮询
+    - streaming
+    - grpc
+    - webhook
+    title: 流式与事件协议
+    question: 消息结构与版本正本在哪里？如何处理顺序、重复、背压、断线重连、续传游标、心跳、凭证过期和协议降级？Webhook 是否适用，签名和重放防护是什么？
+    review:
+    - 消息序列、重连续传、重复投递、背压和降级语义明确，客户端可区分结束与中断
+    - 流连接或回调的认证、凭证过期和重放边界有验证入口，不把连接成功视为消费成功
+  migration:
+    triggers:
+    - 迁移
+    - migration
+    title: 迁移与回滚
+    question: 迁移顺序、兼容窗口、回滚条件与数据恢复安排是什么？
+  permissions:
+    triggers:
+    - 权限
+    - 授权
+    - permission
+    - authorization
+    title: 权限边界
+    question: 哪些角色有权执行，拒绝路径和最小权限如何验证？
+document_checks:
+- id: DOC-META-001
+  detector: metadata
+  layer: structure
+  severity: error
+  hint: 按文档 Schema 修正字段、状态和 Owner。
+- id: DOC-SECTION-001
+  detector: sections
+  layer: structure
+  severity: error
+  hint: 使用文档类型定义的章节或别名补齐结构。
+- id: DOC-CONTENT-001
+  detector: completeness
+  layer: completeness
+  severity: warning
+  hint: 根据事实回答问题；未知项保留并等待 Owner 确认。
+- id: DOC-LINK-001
+  detector: links
+  layer: structure
+  severity: error
+  hint: 修正本地路径或引用；外部链接需要单独确认。
+- id: DOC-FACT-001
+  detector: facts
+  layer: consistency
+  severity: warning
+  hint: 对照命令或已声明事实修正文档；冲突交由 Owner 决策。
+- id: DOC-SEMANTIC-001
+  detector: semantic
+  layer: semantic
+  severity: warning
+  hint: 按评审问题人工或由 Agent 评估，逐项引用原文与依据。

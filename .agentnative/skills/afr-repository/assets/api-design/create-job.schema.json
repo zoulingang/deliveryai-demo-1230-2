@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Teaching example: CreateJob request only",
+  "type": "object",
+  "required": ["ClientToken", "Input"],
+  "properties": {
+    "ClientToken": {"type": "string", "minLength": 1, "maxLength": 64},
+    "Input": {"type": "string", "minLength": 1, "maxLength": 1024}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,570 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/workflow-report.schema.json",
+  "title": "IDE engineering workflow report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "task",
+    "stage",
+    "scope",
+    "fingerprint",
+    "inputs",
+    "catalog_revision",
+    "previous",
+    "context",
+    "impact",
+    "scenarios",
+    "questions",
+    "verification_plan",
+    "next_steps",
+    "suggested_documents",
+    "feedback_fields",
+    "unknowns",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "work-report"
+    },
+    "status": {
+      "enum": [
+        "prepared",
+        "onboarding_required"
+      ]
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stage": {
+      "enum": [
+        "context",
+        "plan",
+        "handoff",
+        "recover",
+        "learn"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "base",
+        "head",
+        "paths",
+        "changed",
+        "git_state",
+        "branch"
+      ],
+      "properties": {
+        "base": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "head": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "git_state": {
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(sha256:[0-9a-f]{64}|missing)$"
+      }
+    },
+    "catalog_revision": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "previous": {
+      "enum": [
+        "not_provided",
+        "current",
+        "stale"
+      ]
+    },
+    "context": {
+      "type": "object",
+      "required": [
+        "modules",
+        "requirements",
+        "sources",
+        "instructions",
+        "omitted_sources",
+        "source_count"
+      ],
+      "properties": {
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "path",
+              "owner",
+              "responsibility",
+              "selection"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "string"
+              },
+              "responsibility": {
+                "type": "string"
+              },
+              "selection": {
+                "enum": [
+                  "direct",
+                  "declared_dependent"
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "kind",
+              "title",
+              "reason"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "owner": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "scope",
+                  "explicit_reference",
+                  "explicit_dependent",
+                  "keyword_candidate",
+                  "stage_candidate"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "instructions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "omitted_sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "impact": {
+      "type": "object",
+      "required": [
+        "contract_changes",
+        "compatibility",
+        "baseline",
+        "requirement_sync",
+        "callers"
+      ],
+      "properties": {
+        "contract_changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "compatibility": {
+          "enum": [
+            "needs_review",
+            "not_checked"
+          ]
+        },
+        "baseline": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requirement_sync": {
+          "enum": [
+            "needs_review",
+            "not_checked"
+          ]
+        },
+        "callers": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verification_plan": {
+      "type": "object",
+      "required": [
+        "checks",
+        "risk",
+        "dimensions",
+        "execution",
+        "selection",
+        "fallback"
+      ],
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "names",
+              "state",
+              "argv",
+              "source"
+            ],
+            "properties": {
+              "names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "state": {
+                "enum": [
+                  "not_run",
+                  "unresolved"
+                ]
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source": {
+                "type": "string"
+              },
+              "prerequisites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "risk": {
+          "enum": [
+            "R1",
+            "R2",
+            "R3",
+            "unknown"
+          ]
+        },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "criterion",
+              "state"
+            ],
+            "properties": {
+              "criterion": {
+                "type": "string"
+              },
+              "state": {
+                "const": "needs_mapping_to_test_or_review"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "execution": {
+          "const": "not_run"
+        },
+        "selection": {
+          "const": "manifest_and_declared_scope"
+        },
+        "fallback": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "next_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "suggested_documents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "feedback_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "required": [
+        "readiness",
+        "deliveries",
+        "issues"
+      ],
+      "properties": {
+        "readiness": {
+          "enum": [
+            "incomplete",
+            "evidence_available"
+          ]
+        },
+        "deliveries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "requirement",
+              "definition",
+              "delivery",
+              "implementation",
+              "verification",
+              "release",
+              "evidence",
+              "uncovered_acceptance",
+              "known_gaps"
+            ],
+            "properties": {
+              "requirement": {
+                "type": "string"
+              },
+              "definition": {
+                "type": "string"
+              },
+              "delivery": {
+                "type": "string"
+              },
+              "implementation": {
+                "type": "string"
+              },
+              "verification": {
+                "type": "string"
+              },
+              "release": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "state",
+                    "reason",
+                    "active_acceptance",
+                    "subject_revision",
+                    "path"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "active_acceptance": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "subject_revision": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "path": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "uncovered_acceptance": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "known_gaps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "requirements_without_current_delivery": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "const": "handoff"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "handoff"
+        ]
+      }
+    }
+  ]
+}

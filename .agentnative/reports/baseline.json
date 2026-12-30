@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "kind": "afr-scan-baseline",
+  "repository": "zoulingang/deliveryai-demo-1230-2",
+  "repository_id": "repo-yf2sagzif4eslkr4lp74",
+  "repository_path": "repos/repo-yf2sagzif4eslkr4lp74",
+  "revision": "63735e5c0596729352eacde9ca2f810abc527cd7",
+  "tool_revision": "c80370330af71ec5224e03aae7dabd7129b5488f",
+  "original_result_sha256": "e12d53cf10ff0420db2e54d577a7b880f0986cb060a1e6adb916d73ecfcfa16d",
+  "verification_execution": "not_run",
+  "scan_id": "abda24c8-e468-4bfd-bec4-a330bd011cd8",
+  "selection_digest": "4df53b3efed8325bf2b564e608bb1259ada3071f150659d48fa73d9d4618a0f9",
+  "report_branch": "docs/afr/20261230-abda24c8e468",
+  "report_branch_fallback": "docs/afr/20261230-abda24c8-e468-4bfd-bec4-a330bd011cd8",
+  "evaluated_at": "2026-12-30T09:30:20Z",
+  "skill": {
+    "id": "builtin:skill:afr-repository",
+    "name": "afr-repository",
+    "version": "0.4.12",
+    "repokit_version": "1.4.0",
+    "upstream_revision": "c80370330af71ec5224e03aae7dabd7129b5488f",
+    "package_checksum": "sha256:10933ee8c41dadb1ff4cf9b6be894e10fc3f910f00ba9d1f5583070f97cb642c",
+    "source": ".agents/skills/afr-repository"
+  },
+  "checklist": {
+    "id": "repository-base",
+    "version": "0.1",
+    "assessment": {
+      "id": "base",
+      "title": "AFR 基础检测",
+      "tag": "afr-base-v1"
+    },
+    "path": "checklist/agent-base-v0.1.yaml",
+    "sha256": "487b16fa7d23106913ad8cdee3f646f2557721cc003ec7702aac7f6a797e6d5a",
+    "size_bytes": 81851,
+    "check_count": 64,
+    "criterion_count": 128
+  },
+  "business_configuration": {
+    "path": ".agentnative/config/repository-base.yaml",
+    "present": false,
+    "sha256": null,
+    "source": "absent; inherited central checklist"
+  },
+  "grading_policy": {
+    "source": "catalog.todo_policy",
+    "aggregation": "per_level_criterion_count",
+    "pass_threshold": 0.8,
+    "required_check_participating_criteria_must_pass": true,
+    "scoring_statuses": [
+      "passed",
+      "failed"
+    ],
+    "continuous_levels": [
+      "L2",
+      "L3",
+      "L4",
+      "L5"
+    ],
+    "dimension_aggregation": "statistics_only"
+  },
+  "summary": {
+    "total": 64,
+    "participating": 61,
+    "passed": 7,
+    "pass_rate": 0.11475409836065574,
+    "pass_threshold": 0.8,
+    "failed": 54,
+    "unknown": 0,
+    "todo": 3,
+    "supplementary": {
+      "checks": 0,
+      "criteria": 0,
+      "passed": 0,
+      "failed": 0,
+      "unknown": 0,
+      "not_applicable": 0
+    },
+    "required_blocking": [
+      "L2-BASE-CONTEXT-002-C3",
+      "L2-BASE-CONTEXT-002-C4",
+      "L2-DESIGN-ARCH-001-C1",
+      "L2-DESIGN-ARCH-001-C3",
+      "L2-DESIGN-API-001-C2",
+      "L2-DESIGN-API-001-C3",
+      "L2-CODE-ENV-001-C1",
+      "L2-CODE-ENV-001-C2",
+      "L2-CODE-ENV-001-C3",
+      "L2-CODE-ENV-001-C4",
+      "L2-CODE-ENV-001-C5"
+    ],
+    "criteria": {
+      "total": 128,
+      "participating": 98,
+      "evaluated": 98,
+      "passed": 25,
+      "failed": 73,
+      "unknown": 0,
+      "not_applicable": 0,
+      "todo": 30,
+      "skipped": 0
+    }
+  },
+  "achieved_level": "L1",
+  "baseline_level": "L1",
+  "source_baseline": {
+    "path": "references/source-baseline.json",
+    "catalog_bundled_path": "checklist/agent-base-v0.1.yaml",
+    "file_sha256": "487b16fa7d23106913ad8cdee3f646f2557721cc003ec7702aac7f6a797e6d5a",
+    "file_size_bytes": 81851,
+    "verified": true
+  },
+  "reliability": {
+    "status": "needs_review",
+    "exit_code": 3,
+    "summary": {
+      "review": 12
+    },
+    "findings": [
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-BASE-CONTEXT-002",
+        "criterion_id": "L2-BASE-CONTEXT-002-C3",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": [
+          "README.md"
+        ]
+      },
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-BASE-CONTEXT-002",
+        "criterion_id": "L2-BASE-CONTEXT-002-C4",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": [
+          "README.md"
+        ]
+      },
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-DESIGN-ARCH-001",
+        "criterion_id": "L2-DESIGN-ARCH-001-C1",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": [
+          "AGENTS.md",
+          "README.md"
+        ]
+      },
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-DESIGN-ARCH-001",
+        "criterion_id": "L2-DESIGN-ARCH-001-C3",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": [
+          "AGENTS.md",
+          "README.md"
+        ]
+      },
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-DESIGN-API-001",
+        "criterion_id": "L2-DESIGN-API-001-C2",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": []
+      },
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-DESIGN-API-001",
+        "criterion_id": "L2-DESIGN-API-001-C3",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": []
+      },
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-CODE-ENV-001",
+        "criterion_id": "L2-CODE-ENV-001-C1",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": [
+          "AGENTS.md",
+          "README.md",
+          "package.json"
+        ]
+      },
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-CODE-ENV-001",
+        "criterion_id": "L2-CODE-ENV-001-C2",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": [
+          "AGENTS.md",
+          "README.md",
+          "package.json"
+        ]
+      },
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-CODE-ENV-001",
+        "criterion_id": "L2-CODE-ENV-001-C3",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": [
+          "AGENTS.md",
+          "README.md",
+          "package.json"
+        ]
+      },
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-CODE-ENV-001",
+        "criterion_id": "L2-CODE-ENV-001-C4",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": [
+          "AGENTS.md",
+          "README.md",
+          "package.json"
+        ]
+      },
+      {
+        "code": "required_failure_review",
+        "severity": "review",
+        "parent_id": "L2-CODE-ENV-001",
+        "criterion_id": "L2-CODE-ENV-001-C5",
+        "reason": "必过失败项需要定向核对真实入口或证据；检查器不改写失败结论。",
+        "paths": [
+          "AGENTS.md",
+          "README.md",
+          "package.json"
+        ]
+      },
+      {
+        "code": "passed_without_source",
+        "severity": "review",
+        "parent_id": "L2-CODE-SECURITY-001",
+        "criterion_id": "L2-CODE-SECURITY-001-C1",
+        "reason": "通过项缺少可定位的文件、命令或平台来源，须复核判定依据。",
+        "paths": []
+      }
+    ],
+    "review_notes": {
+      "required_failure_review": "已在冻结 SHA 复核 11 条必过失败项的文档、配置与入口证据，结论保持 failed，详见对应检查项 Reason/Evidence。",
+      "passed_without_source": "L2-CODE-SECURITY-001-C1 为启发式文本扫描，52 个文本文件无命中；保留通过结论并注明非专业密钥扫描器限制。"
+    }
+  },
+  "digests": {
+    "checklist_checksum": "487b16fa7d23106913ad8cdee3f646f2557721cc003ec7702aac7f6a797e6d5a",
+    "applicability_digest": "01c91728fe4f497272673081eb21d7a8832975449b7fa3f76006749ba2ecada0",
+    "assessment_object_digest": "e0213bff9e0ae3b5138d95f91294d388641be381487c8af14bf8639d642e9316",
+    "snapshot_digest": "e12d53cf10ff0420db2e54d577a7b880f0986cb060a1e6adb916d73ecfcfa16d"
+  },
+  "platform_summary": {
+    "Total": 64,
+    "ApplicableTotal": 64,
+    "Passed": 7,
+    "Failed": 54,
+    "Unknown": 3,
+    "Skipped": 0,
+    "NotApplicable": 0,
+    "Waived": 0,
+    "CriteriaTotal": 128,
+    "CriteriaParticipating": 98,
+    "CriteriaPassed": 25,
+    "CriteriaFailed": 73,
+    "CriteriaUnknown": 30,
+    "CriteriaSkipped": 0,
+    "CriteriaNotApplicable": 0,
+    "CriteriaWaived": 0
+  },
+  "platform_maturity": {
+    "AssessmentStatus": "assessed",
+    "RuleVersion": "agent-base-v0.1",
+    "Level": "L1",
+    "Levels": [
+      {
+        "Level": "L2",
+        "Status": "gaps_found",
+        "Total": 16,
+        "ApplicableTotal": 16,
+        "Passed": 4,
+        "Failed": 10,
+        "Unknown": 2,
+        "RequiredTotal": 5,
+        "RequiredPassed": 1,
+        "Eligible": true,
+        "Met": false,
+        "Awarded": false,
+        "UnmetCheckIds": [
+          "L2-BASE-CONTEXT-002",
+          "L2-DESIGN-ARCH-001",
+          "L2-DESIGN-API-001",
+          "L2-CODE-ENV-001",
+          "L2-CODE-ENV-002",
+          "L2-CODE-ENV-003",
+          "L2-CODE-ENV-004",
+          "L2-CODE-STATIC-001",
+          "L2-CODE-STATIC-002",
+          "L2-TEST-EFFECT-002",
+          "L2-TEST-EFFECT-003",
+          "L2-TEST-EFFECT-004"
+        ],
+        "RequiredUnmetCheckIds": [
+          "L2-BASE-CONTEXT-002",
+          "L2-DESIGN-ARCH-001",
+          "L2-DESIGN-API-001",
+          "L2-CODE-ENV-001"
+        ],
+        "CriteriaPassed": 16,
+        "CriteriaParticipating": 39,
+        "CriteriaPassRate": 0.41025641025641024,
+        "CriteriaThreshold": 0.8,
+        "CriteriaMet": false
+      },
+      {
+        "Level": "L3",
+        "Status": "gaps_found",
+        "Total": 38,
+        "ApplicableTotal": 38,
+        "Passed": 1,
+        "Failed": 36,
+        "Unknown": 1,
+        "RequiredTotal": 0,
+        "RequiredPassed": 0,
+        "Eligible": true,
+        "Met": false,
+        "Awarded": false,
+        "UnmetCheckIds": [
+          "L3-BASE-CONTEXT-001",
+          "L3-BASE-CONTEXT-002",
+          "L3-BASE-SKILL-001",
+          "L3-REQ-MANAGED-001",
+          "L3-REQ-MANAGED-002",
+          "L3-REQ-ACCEPTANCE-001",
+          "L3-DESIGN-API-001",
+          "L3-DESIGN-API-002",
+          "L3-DESIGN-API-003",
+          "L3-CODE-ENV-001",
+          "L3-CODE-ENV-002",
+          "L3-CODE-STATIC-001",
+          "L3-CODE-STATIC-002",
+          "L3-CODE-STATIC-003",
+          "L3-CODE-STATIC-004",
+          "L3-CODE-STATIC-005",
+          "L3-CODE-MERGE-001",
+          "L3-CODE-MERGE-002",
+          "L3-CODE-MERGE-003",
+          "L3-TEST-EFFECT-001",
+          "L3-TEST-EFFECT-002",
+          "L3-TEST-EFFECT-003",
+          "L3-TEST-EFFECT-004",
+          "L3-TEST-EFFECT-005",
+          "L3-TEST-EXEC-001",
+          "L3-TEST-EXEC-002",
+          "L3-RELEASE-AUTO-001",
+          "L3-RELEASE-AUTO-002",
+          "L3-RELEASE-ROLLBACK-001",
+          "L3-OPS-OBS-001",
+          "L3-OPS-OBS-002",
+          "L3-OPS-OBS-003",
+          "L3-OPS-OBS-004",
+          "L3-OPS-OBS-005",
+          "L3-OPS-OBS-006",
+          "L3-OPS-INCIDENT-001",
+          "L3-OPS-FEEDBACK-001"
+        ],
+        "RequiredUnmetCheckIds": [],
+        "CriteriaPassed": 7,
+        "CriteriaParticipating": 49,
+        "CriteriaPassRate": 0.14285714285714285,
+        "CriteriaThreshold": 0.8,
+        "CriteriaMet": false
+      },
+      {
+        "Level": "L4",
+        "Status": "gaps_found",
+        "Total": 10,
+        "ApplicableTotal": 10,
+        "Passed": 2,
+        "Failed": 8,
+        "Unknown": 0,
+        "RequiredTotal": 0,
+        "RequiredPassed": 0,
+        "Eligible": true,
+        "Met": false,
+        "Awarded": false,
+        "UnmetCheckIds": [
+          "L4-CODE-ENV-002",
+          "L4-CODE-ENV-003",
+          "L4-CODE-STATIC-002",
+          "L4-CODE-STATIC-003",
+          "L4-CODE-STATIC-004",
+          "L4-TEST-EFFECT-001",
+          "L4-OPS-FEEDBACK-001",
+          "L4-OPS-FEEDBACK-002"
+        ],
+        "RequiredUnmetCheckIds": [],
+        "CriteriaPassed": 2,
+        "CriteriaParticipating": 10,
+        "CriteriaPassRate": 0.2,
+        "CriteriaThreshold": 0.8,
+        "CriteriaMet": false
+      }
+    ]
+  }
+}

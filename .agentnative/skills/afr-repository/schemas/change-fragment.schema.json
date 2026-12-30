@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/change-fragment.schema.json",
+  "title": "Change Fragment",
+  "type": "object",
+  "required": [
+    "schema_version", "date", "type", "summary", "reason",
+    "impact", "verification", "limitations", "references"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "date": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$"},
+    "type": {"enum": ["feature", "fix", "architecture", "other"]},
+    "summary": {"type": "string", "minLength": 1},
+    "reason": {"type": "string", "minLength": 1},
+    "impact": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "verification": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "references": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+  },
+  "additionalProperties": false
+}

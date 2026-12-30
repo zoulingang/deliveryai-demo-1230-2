@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentkit.local/git-native/v0.1/adr.schema.json",
+  "title": "ADR Frontmatter",
+  "type": "object",
+  "required": ["schema_version", "id", "title", "owner", "status", "requirements", "policies"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^ADR-[0-9]+$"},
+    "title": {"type": "string", "minLength": 1},
+    "owner": {"type": "string", "minLength": 1},
+    "status": {"enum": ["proposed", "accepted", "deprecated", "superseded"]},
+    "requirements": {"type": "array", "items": {"type": "string", "pattern": "^REQ-"}},
+    "policies": {"type": "array", "items": {"type": "string", "pattern": "^POL-"}}
+  },
+  "additionalProperties": false
+}

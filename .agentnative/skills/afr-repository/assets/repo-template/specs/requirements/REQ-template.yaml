@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "REQ-DOMAIN-001",
+  "title": "[待确认]",
+  "owner": "[待确认]",
+  "status": "draft",
+  "behavior": "[待确认]",
+  "acceptance": [
+    {"id": "AC-01", "description": "[待确认]"}
+  ],
+  "non_goals": ["[待确认]"],
+  "constraints": [],
+  "policies": []
+}
